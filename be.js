@@ -71,15 +71,17 @@ function afficherPrevision() {
   $("j-demain").textContent = t("Revenir à demain", "Back to tomorrow");
   $("j-demain").hidden = j === etat.d.demain;
   const direct = P.src === "direct";
-  $("j-badge").textContent = direct ? t("Prévu en direct", "Live forecast") : t("Refait sur le passé", "Replayed on past data");
+  const tardif = P.src === "tardif";
+  $("j-badge").textContent = direct ? t("Prévu en direct", "Live forecast") : tardif ? t("Calculé après 10 h", "Computed after 10 am") : t("Refait sur le passé", "Replayed on past data");
   $("d-titre").textContent = (j === etat.d.demain ? t("Demain : production solaire du ", "Tomorrow: solar output on ") : t("Production solaire du ", "Solar output on ")) + dateLongue(j);
   const maj = etat.d.maj.split(" ");
-  $("maj").textContent = X.calcule_le
-    ? t(`Prévision calculée le ${court(X.calcule_le.slice(0, 10))} à ${X.calcule_le.slice(11).replace(":", " h ")}, avant l'heure limite de 10 h`, `Forecast computed on ${court(X.calcule_le.slice(0, 10))} at ${X.calcule_le.slice(11)}, before the 10 am deadline`)
+  $("maj").textContent = X.calcule_le && (direct || tardif)
+    ? t(`Prévision calculée le ${court(X.calcule_le.slice(0, 10))} à ${X.calcule_le.slice(11).replace(":", " h ")}, ${tardif ? "après" : "avant"} l'heure limite de 10 h`, `Forecast computed on ${court(X.calcule_le.slice(0, 10))} at ${X.calcule_le.slice(11)}, ${tardif ? "after" : "before"} the 10 am deadline`)
     : t(`Site mis à jour le ${court(maj[0])} à ${maj[1].replace(":", " h ")}`, `Site updated on ${court(maj[0])} at ${maj[1]}`);
   const al = [];
   if (m !== etat.modele) al.push(t(`${etat.modele} n'existe pas pour ce jour : ${m} affiché à la place.`, `${etat.modele} is not available for this day: showing ${m}.`));
-  if (direct && X.principal && X.principal !== "BE6" && j === etat.d.demain) al.push(t(`Modèle de secours utilisé aujourd'hui (${X.principal}).`, `Backup model used today (${X.principal}).`));
+  if (tardif) al.push(t("Prévision calculée après 10 h : elle n'est pas comptée dans les scores.", "Forecast computed after 10 am: not counted in the scores."));
+  if ((direct || tardif) && X.secours && j === etat.d.demain) al.push(t(`Modèle de secours utilisé aujourd'hui (${X.principal}).`, `Backup model used today (${X.principal}).`));
   $("d-alerte").hidden = !al.length; $("d-alerte").textContent = al.join(" ");
   // choix du modèle
   $("etiq-modele").textContent = t("Notre modèle", "Our model");
@@ -87,7 +89,7 @@ function afficherPrevision() {
   $("d-modele").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { etat.modele = b.dataset.m; afficherPrevision(); }));
   // courbes à cocher
   const aReel = X.reel.some((v) => v != null), aElia = X.e50.some((v) => v != null), autres = MODELES().filter((k) => k !== m && X.m[k]);
-  const eliaNom = X.elia_src === "matin" ? t("Prévision d'Elia (matin)", "Elia's forecast (morning)") : t("Prévision d'Elia (veille, 11 h)", "Elia's forecast (day before, 11 am)");
+  const eliaNom = X.elia_src === "matin" ? t("Prévision d'Elia (matin)", "Elia's forecast (morning)") : X.elia_src && X.elia_src !== "11h" ? t(`Prévision d'Elia (veille, ${X.elia_src.replace(":", " h ")})`, `Elia's forecast (day before, ${X.elia_src})`) : t("Prévision d'Elia (veille, 11 h)", "Elia's forecast (day before, 11 am)");
   const C = [
     ["fourchette", `<i class="bande" style="background:var(--bande-nous)"></i>${t("Notre fourchette", "Our range")}`, true],
     ["reel", `<i style="color:var(--s-reel)"></i>${t("Production réelle", "Actual output")}`, aReel],
@@ -115,6 +117,7 @@ function afficherPrevision() {
   const energie = (q) => q.reduce((a, v) => a + (v || 0), 0) / 4000;
   const blocErreur = (k) => {
     const titre = `<div class="petit">${t("Erreur moyenne", "Average error")} <span class="err-pas">${t("au quart d'heure", "per quarter-hour")}</span></div>`;
+    if (X.m[k] && X.m[k].src === "tardif") return `<div class="bloc-erreur">${titre}<div class="err-attente">${t("Non notée : calculée après 10 h.", "Not scored: computed after 10 am.")}</div></div>`;
     if (!s[k]) return `<div class="bloc-erreur">${titre}<div class="err-attente">${t("Calculée dès que la production réelle est connue (le lendemain).", "Computed once actual output is known (the day after).")}</div></div>`;
     const d = [`<span>${t("soit", "i.e.")} ${pc(pct(k), 1)} ${t("de la production moyenne", "of average output")}</span>`];
     if (k !== "Elia" && s.Elia) d.push(`<span>${t("contre Elia :", "vs Elia:")} ${signe(ecart(k, "Elia"))}</span>`);
@@ -153,7 +156,7 @@ function afficherPrevision() {
 /* ------------------------------------------------------------ onglet Résultats */
 const PERIODES = [["30", ["30 derniers jours", "Last 30 days"]], ["60", ["2 derniers mois", "Last 2 months"]], ["avril", ["Depuis avril 2026", "Since April 2026"]], ["direct", ["En direct seulement", "Live only"]]];
 function joursPeriode(p) {
-  const J = jours().filter((j) => etat.d.jours[j].s && etat.d.jours[j].s.Elia);
+  const J = jours().filter((j) => etat.d.jours[j].s && etat.d.jours[j].s.Elia && !Object.values(etat.d.jours[j].m).some((x) => x.src === "tardif"));
   if (p === "direct") return J.filter((j) => Object.values(etat.d.jours[j].m).some((x) => x.src === "direct"));
   if (p === "tout") return J;
   if (p === "avril") return J.filter((j) => j >= "2026-04-04");
