@@ -66,6 +66,16 @@
 .pastille-m { display: inline-block; width: 12px; height: 0; border-top: 3px solid currentColor; margin-right: 7px; vertical-align: middle; }
 .be-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 14px; }
 .be-nav .bouton.texte { font-size: 11px; padding: 5px 10px; }
+.be-menu { position: relative; font-size: 11px; }
+.be-menu[hidden] { display: none; }
+.be-menu summary { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; list-style: none; user-select: none; }
+.be-menu summary::-webkit-details-marker { display: none; }
+.be-menu summary::after { content: ""; flex: none; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.be-menu[open] summary::after { margin-top: 3px; transform: rotate(225deg); }
+.be-menu summary:hover { background: var(--wash); }
+.be-menu-liste { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 190px; padding: 5px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
+.be-menu-liste .be-case { display: flex; padding: 7px 9px; border: 0; background: transparent; }
+.be-menu-liste .be-case:not(.inactif):hover { background: var(--wash); }
 .be-perso { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 10px 0 0; font-size: 11px; color: var(--ink-2); }
 .be-perso[hidden] { display: none; }
 .be-perso label { display: inline-flex; align-items: center; gap: 6px; }

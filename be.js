@@ -190,9 +190,10 @@ function afficherResultats() {
   $("r-perso").hidden = etat.periode !== "perso";
   $("r-du-nom").textContent = t("Du", "From"); $("r-au-nom").textContent = t("au", "to");
   const J = joursPeriode(etat.periode);
+  $("r-menu").hidden = !J.length;
   if (!J.length) {
     $("r-chiffres").innerHTML = `<div class="be-chiffre"><div class="sous">${etat.periode === "perso" ? t("Aucun jour noté entre ces deux dates.", "No scored day between these two dates.") : t("Pas encore de jour complet sur cette période : la production réelle d'un jour est connue le lendemain.", "No complete day yet for this period: actual output is known the day after.")}</div></div>`;
-    ["r-table", "r-mois", "r-cases", "etiq-modeles"].forEach((id) => { $(id).innerHTML = ""; });
+    $("r-menu").open = false; ["r-table", "r-mois", "r-cases", "r-menu-titre", "etiq-modeles"].forEach((id) => { $(id).innerHTML = ""; });
     $("r-note").textContent = ""; if (etat.graphs["r-ecarts"]) etat.graphs["r-ecarts"].destroy();
     return;
   }
@@ -207,8 +208,10 @@ function afficherResultats() {
     + `<div class="be-chiffre"><div class="petit">${t("Jours où", "Days where")} ${m} ${t("bat Elia", "beats Elia")}</div><div class="grand">${R.gagnes} <small>/ ${R.n}</small></div><div class="sous">${pc(R.gagnes / R.n)} ${t("des jours", "of days")}</div></div>`;
   // comparatif des modèles (chacun sur ses jours, comparé à Elia sur les mêmes jours)
   $("r-comp-titre").textContent = t("Comparatif de nos modèles (cliquez sur une ligne pour le détail)", "Our models compared (click a row for details)");
-  $("etiq-modeles").textContent = t("Afficher", "Show");
+  $("etiq-modeles").textContent = t("Modèles affichés", "Models shown");
   const noms = { Elia: "Elia", Naif: t("Repère naïf", "Naive benchmark") };
+  const coches = [...MODELES(), "Elia", "Naif"].filter((k) => etat.vus[k] && (k in noms || dispo.includes(k)));
+  $("r-menu-titre").textContent = coches.map((k) => noms[k] || k).join(", ") || t("Aucun", "None");
   $("r-cases").innerHTML = [...MODELES(), "Elia", "Naif"].map((k) => { const ok = k in noms || dispo.includes(k);
     return `<label class="be-case${ok ? "" : " inactif"}"${ok ? "" : ` title="${t("pas de prévision sur cette période", "no forecast for this period")}"`}><input type="checkbox" data-v="${k}" ${etat.vus[k] ? "checked" : ""} ${ok ? "" : "disabled"}><i style="color:var(--${k === "Elia" ? "s-elia" : k === "Naif" ? "s-naif" : "m-" + k})"></i>${noms[k] || k}</label>`; }).join("");
   $("r-cases").querySelectorAll("input").forEach((i) => i.addEventListener("change", () => {
@@ -300,6 +303,8 @@ function demarrer() {
   $("j-date").addEventListener("change", (e) => { if (etat.d.jours[e.target.value]) { etat.jour = e.target.value; afficherPrevision(); } });
   const pas = (k) => { const J = jours(), i = J.indexOf(etat.jour) + k; if (J[i]) { etat.jour = J[i]; afficherPrevision(); } };
   [["r-du", "du"], ["r-au", "au"]].forEach(([id, k]) => $(id).addEventListener("change", (e) => { etat[k] = e.target.value; afficherResultats(); }));
+  document.addEventListener("click", (e) => { if (!e.composedPath().includes($("r-menu"))) $("r-menu").open = false; });
+  $("r-menu").addEventListener("keydown", (e) => { if (e.key === "Escape") { $("r-menu").open = false; $("r-menu-titre").focus(); } });
   $("j-prec").addEventListener("click", () => pas(-1));
   $("j-suiv").addEventListener("click", () => pas(1));
   $("j-demain").addEventListener("click", () => { etat.jour = etat.d.demain; afficherPrevision(); });
