@@ -2,7 +2,7 @@
    Onglets : Prévision (demain + tout l'historique, modèle au choix, courbes à cocher), Résultats (comparatif des modèles et d'Elia), Comment lire. */
 const $ = (id) => document.getElementById(id);
 const etat = { d: null, langue: "fr", onglet: "prevision", periode: "60", modele: "BE6", modeleR: "BE6", du: "", au: "", jour: null, graphs: {},
-  cases: { fourchette: true, reel: true, elia: true, elia_f: false, naif: false, autres: false } };
+  cases: { fourchette: true, reel: true, elia: true, elia_f: false, naif: false, autres: false }, vus: { BE6: true, Elia: true, Naif: true } };
 const FR = () => etat.langue === "fr";
 const t = (fr, en) => (FR() ? fr : en);
 function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -192,12 +192,13 @@ function afficherResultats() {
   const J = joursPeriode(etat.periode);
   if (!J.length) {
     $("r-chiffres").innerHTML = `<div class="be-chiffre"><div class="sous">${etat.periode === "perso" ? t("Aucun jour noté entre ces deux dates.", "No scored day between these two dates.") : t("Pas encore de jour complet sur cette période : la production réelle d'un jour est connue le lendemain.", "No complete day yet for this period: actual output is known the day after.")}</div></div>`;
-    ["r-table", "r-mois"].forEach((id) => { $(id).innerHTML = ""; });
+    ["r-table", "r-mois", "r-cases", "etiq-modeles"].forEach((id) => { $(id).innerHTML = ""; });
     $("r-note").textContent = ""; if (etat.graphs["r-ecarts"]) etat.graphs["r-ecarts"].destroy();
     return;
   }
   const dispo = MODELES().filter((k) => resume(J, k).n > 0);
-  const m = dispo.includes(etat.modeleR) ? etat.modeleR : dispo[0], R = resume(J, m);
+  const vus = dispo.filter((k) => etat.vus[k]), choix = vus.length ? vus : dispo;             // modèle détaillé : le choisi, sinon le premier affiché
+  const m = choix.includes(etat.modeleR) ? etat.modeleR : choix[0], R = resume(J, m);
   $("r-chiffres").innerHTML =
     `<div class="be-chiffre"><div class="petit">${t("Erreur moyenne de", "Average error of")} ${m}</div><div class="grand">${nb(R.rmse)} <small>MW</small></div><div class="sous">${t("soit", "i.e.")} ${pc(R.rmse / R.prod, 1)} ${t("de la production moyenne de jour", "of average daytime output")}</div></div>`
     + `<div class="be-chiffre"><div class="petit">${t("Par rapport à Elia", "Compared with Elia")}</div><div class="grand">${signe(R.rmse / R.e_rmse - 1)}</div><div class="sous">${t("d'erreur (Elia :", "error (Elia:")} ${nb(R.e_rmse)} MW)</div></div>`
@@ -206,6 +207,14 @@ function afficherResultats() {
     + `<div class="be-chiffre"><div class="petit">${t("Jours où", "Days where")} ${m} ${t("bat Elia", "beats Elia")}</div><div class="grand">${R.gagnes} <small>/ ${R.n}</small></div><div class="sous">${pc(R.gagnes / R.n)} ${t("des jours", "of days")}</div></div>`;
   // comparatif des modèles (chacun sur ses jours, comparé à Elia sur les mêmes jours)
   $("r-comp-titre").textContent = t("Comparatif de nos modèles (cliquez sur une ligne pour le détail)", "Our models compared (click a row for details)");
+  $("etiq-modeles").textContent = t("Afficher", "Show");
+  const noms = { Elia: "Elia", Naif: t("Repère naïf", "Naive benchmark") };
+  $("r-cases").innerHTML = [...MODELES(), "Elia", "Naif"].map((k) => { const ok = k in noms || dispo.includes(k);
+    return `<label class="be-case${ok ? "" : " inactif"}"${ok ? "" : ` title="${t("pas de prévision sur cette période", "no forecast for this period")}"`}><input type="checkbox" data-v="${k}" ${etat.vus[k] ? "checked" : ""} ${ok ? "" : "disabled"}><i style="color:var(--${k === "Elia" ? "s-elia" : k === "Naif" ? "s-naif" : "m-" + k})"></i>${noms[k] || k}</label>`; }).join("");
+  $("r-cases").querySelectorAll("input").forEach((i) => i.addEventListener("change", () => {
+    etat.vus[i.dataset.v] = i.checked; ecrire("vus_be", JSON.stringify(etat.vus)); afficherResultats();
+    const n = document.querySelector(`#r-cases [data-v="${i.dataset.v}"]`); if (n) n.focus();
+  }));
   const KN = J.filter((j) => etat.d.jours[j].s.Naif);
   const RE = { n: J.length, rmse: moy(J.map((j) => etat.d.jours[j].s.Elia.rmse)), couv: moy(J.map((j) => etat.d.jours[j].s.Elia.couv)), prod: moy(J.map((j) => etat.d.jours[j].r_moy)),
     vsN: moy(KN.map((j) => etat.d.jours[j].s.Elia.rmse)) / moy(KN.map((j) => etat.d.jours[j].s.Naif.rmse)) - 1 };
@@ -213,14 +222,14 @@ function afficherResultats() {
     vsE: moy(KN.map((j) => etat.d.jours[j].s.Naif.rmse)) / moy(KN.map((j) => etat.d.jours[j].s.Elia.rmse)) - 1 };
   const td = (x) => `<td class="nombre">${x}</td>`;
   $("r-table").innerHTML = `<thead><tr><th>${t("Prévision", "Forecast")}</th><th class="nombre">${t("Jours", "Days")}</th><th class="nombre">${t("Erreur moyenne (MW)", "Average error (MW)")}</th><th class="nombre">${t("Erreur en %", "Error in %")}</th><th class="nombre">${t("Contre Elia", "vs Elia")}</th><th class="nombre">${t("Contre le repère naïf", "vs naive")}</th><th class="nombre">${t("Fourchettes contre Elia", "Ranges vs Elia")}</th><th class="nombre">${t("Dans la fourchette", "Inside range")}</th><th class="nombre">${t("Jours gagnés contre Elia", "Days won vs Elia")}</th></tr></thead><tbody>`
-    + dispo.map((k) => { const r = resume(J, k); return `<tr class="cliquable ${k === m ? "choisi" : ""}" data-m="${k}" title="${t(...DESCR[k])}"><td><span class="pastille-m" style="color:var(--m-${k})"></span>${k}${k === "BE6" ? ` <small style="color:var(--muted)">${t("en service", "live")}</small>` : ""}</td>`
+    + vus.map((k) => { const r = resume(J, k); return `<tr class="cliquable ${k === m ? "choisi" : ""}" data-m="${k}" title="${t(...DESCR[k])}"><td><span class="pastille-m" style="color:var(--m-${k})"></span>${k}${k === "BE6" ? ` <small style="color:var(--muted)">${t("en service", "live")}</small>` : ""}</td>`
       + td(r.n) + td(nb(r.rmse)) + td(pc(r.rmse / r.prod, 1)) + td(signe(r.rmse / r.e_rmse - 1)) + td(signe(r.m_rmse_n / r.n_rmse - 1)) + td(signe(r.wink / r.e_wink - 1)) + td(pc(r.couv)) + td(`${r.gagnes} / ${r.n}`) + `</tr>`; }).join("")
-    + `<tr><td><span class="pastille-m" style="color:var(--s-elia)"></span>Elia <small style="color:var(--muted)">${t("veille 11 h", "11 am")}</small></td>` + td(RE.n) + td(nb(RE.rmse)) + td(pc(RE.rmse / RE.prod, 1)) + td("") + td(signe(RE.vsN)) + td("") + td(pc(RE.couv)) + td("") + `</tr>`
-    + (RN.n ? `<tr><td><span class="pastille-m" style="color:var(--s-naif)"></span>${t("Repère naïf", "Naive benchmark")} <small style="color:var(--muted)">${t("la veille", "day before")}</small></td>` + td(RN.n) + td(nb(RN.rmse)) + td(pc(RN.rmse / RN.prod, 1)) + td(signe(RN.vsE)) + td("") + td("") + td("–") + td("") + `</tr>` : "")
+    + (!etat.vus.Elia ? "" : `<tr><td><span class="pastille-m" style="color:var(--s-elia)"></span>Elia <small style="color:var(--muted)">${t("veille 11 h", "11 am")}</small></td>` + td(RE.n) + td(nb(RE.rmse)) + td(pc(RE.rmse / RE.prod, 1)) + td("") + td(signe(RE.vsN)) + td("") + td(pc(RE.couv)) + td("") + `</tr>`)
+    + (RN.n && etat.vus.Naif ? `<tr><td><span class="pastille-m" style="color:var(--s-naif)"></span>${t("Repère naïf", "Naive benchmark")} <small style="color:var(--muted)">${t("la veille", "day before")}</small></td>` + td(RN.n) + td(nb(RN.rmse)) + td(pc(RN.rmse / RN.prod, 1)) + td(signe(RN.vsE)) + td("") + td("") + td("–") + td("") + `</tr>` : "")
     + `</tbody>`;
   $("r-table").querySelectorAll("tr[data-m]").forEach((tr) => tr.addEventListener("click", () => { etat.modeleR = tr.dataset.m; afficherResultats(); }));
   const nd = J.filter((j) => Object.values(etat.d.jours[j].m).some((x) => x.src === "direct")).length;
-  const memes = dispo.every((k) => resume(J, k).n === J.length);
+  const memes = vus.every((k) => resume(J, k).n === J.length);
   $("r-note").textContent = t(`${J.length} jours, du ${court(J[0])} au ${court(J[J.length - 1])} : ${nd} prévus en direct, les autres refaits sur le passé comme si on était la veille au matin. ${memes ? "Tous les modèles, Elia et le repère naïf sont jugés sur les mêmes jours." : "Certains modèles ne couvrent pas toute la période (colonne « Jours ») : chacun est comparé à Elia et au repère naïf sur ses propres jours."} Erreur en % = erreur moyenne / production moyenne entre le lever et le coucher du soleil. Repère naïf : on prévoit pour demain la production d'aujourd'hui (même quart d'heure) ; il sert à mesurer ce que les modèles apportent.`,
     `${J.length} days, ${court(J[0])} to ${court(J[J.length - 1])}: ${nd} forecast live, the others replayed as if it were the morning before. ${memes ? "All models, Elia and the naive benchmark are scored on the same days." : "Some models do not cover the whole period (Days column): each is compared with Elia and the naive benchmark on its own days."} Error in % = average error / average output between sunrise and sunset. Naive benchmark: tomorrow = today (same quarter-hour); it measures what the models add.`);
   // barres : écart d'erreur avec Elia, modèle choisi
@@ -280,6 +289,7 @@ function demarrer() {
   etat.langue = lire("langue_be") || "fr";
   document.documentElement.dataset.theme = lire("theme_be2") || "light";            // mode clair par défaut (demande de Julien, 26/11/2026)
   try { Object.assign(etat.cases, JSON.parse(lire("cases_be") || "{}")); } catch (e) { /* réglages par défaut */ }
+  try { Object.assign(etat.vus, JSON.parse(lire("vus_be") || "{}")); } catch (e) { /* réglages par défaut */ }
   $("langue").addEventListener("click", () => { etat.langue = FR() ? "en" : "fr"; ecrire("langue_be", etat.langue); toutAfficher(); });
   $("theme").addEventListener("click", () => {
     document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
