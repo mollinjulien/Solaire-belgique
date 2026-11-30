@@ -93,3 +93,4 @@
   .be-tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
   .navigation-laterale::before { height: 3px; }
 }
+.badge[hidden] { display: none; }
