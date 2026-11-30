@@ -71,6 +71,7 @@ function afficherPrevision() {
   const j = etat.jour, X = etat.d.jours[j], m = modeleDuJour(X), P = X.m[m];
   $("j-date").min = J[0]; $("j-date").max = J[J.length - 1]; $("j-date").value = j;
   $("j-demain").textContent = t("Revenir à demain", "Back to tomorrow");
+  $("j-prec").disabled = j === J[0]; $("j-suiv").disabled = j === J[J.length - 1];
   $("j-demain").hidden = j === etat.d.demain;
   const direct = P.src === "direct";
   const tardif = P.src === "tardif";
@@ -86,8 +87,8 @@ function afficherPrevision() {
   if ((direct || tardif) && X.secours && j === etat.d.demain) al.push(t(`Modèle de secours utilisé aujourd'hui (${X.principal}).`, `Backup model used today (${X.principal}).`));
   $("d-alerte").hidden = !al.length; $("d-alerte").textContent = al.join(" ");
   // choix du modèle
-  $("etiq-modele").textContent = t("Notre modèle", "Our model");
-  $("d-menu-titre").innerHTML = `<i style="color:var(--m-${m})"></i><b>${m}</b> <span class="be-descr">${t(...DESCR[m])}</span>`;
+  $("d-modele").setAttribute("aria-label", t("Notre modèle", "Our model"));
+  $("d-menu-titre").innerHTML = `<span class="choix-titre">${t("Modèle", "Model")}</span><span class="puce-modele"><i style="color:var(--m-${m})"></i>${m}</span><span class="chevron" aria-hidden="true">▾</span>`;
   $("d-modele").innerHTML = MODELES().map((k) => `<button type="button" class="be-choix" data-m="${k}" aria-pressed="${k === m}" ${X.m[k] ? "" : `disabled title="${t("pas de prévision pour ce jour", "no forecast for this day")}"`}><i style="color:var(--m-${k})"></i><b>${k}</b> <span class="be-descr">${t(...DESCR[k])}</span></button>`).join("");
   $("d-modele").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { etat.modele = b.dataset.m; $("d-menu").open = false; afficherPrevision(); $("d-menu-titre").focus(); }));
   // courbes à cocher

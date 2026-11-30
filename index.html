@@ -8,9 +8,9 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e8a317'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css?v=1">
   <link rel="stylesheet" href="design.css?v=1">
-  <link rel="stylesheet" href="be.css?v=9">
+  <link rel="stylesheet" href="be.css?v=10">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
-  <script src="be.js?v=9" defer></script>
+  <script src="be.js?v=10" defer></script>
 </head>
 <body>
   <a class="aller-contenu" href="#contenu"><span class="texte-fr">Aller au contenu</span><span class="texte-en">Skip to content</span></a>
@@ -51,22 +51,23 @@
     <!-- ================================================ PRÉVISION (demain + historique) -->
     <section id="prevision" role="tabpanel" aria-labelledby="tab-prevision" class="panneau">
       <p id="maj" class="maj"></p>
-      <div class="be-nav">
-        <div class="navigation-jour">
-          <button type="button" id="j-prec" class="bouton" aria-label="Jour précédent">‹</button>
-          <input type="date" id="j-date" aria-label="Date">
-          <button type="button" id="j-suiv" class="bouton" aria-label="Jour suivant">›</button>
-        </div>
-        <button type="button" id="j-demain" class="bouton texte"></button>
-        <span id="j-badge" class="badge fort"></span>
-      </div>
       <div class="bloc-jour">
-        <div class="titre-jour"><h2 id="d-titre"></h2></div>
+        <div class="titre-jour"><h2 id="d-titre"></h2><span id="j-badge" class="badge fort"></span></div>
         <div id="d-alerte" class="alerte echec" hidden></div>
         <div class="be-grille">
           <div class="tuiles be-tuiles" id="d-tuiles"></div>
           <div class="carte">
-            <div class="be-barre"><span class="etiq" id="etiq-modele"></span><details class="be-menu" id="d-menu"><summary id="d-menu-titre"></summary><div class="be-menu-liste" id="d-modele" role="group" aria-labelledby="etiq-modele"></div></details></div>
+            <div class="barre-outils">
+              <div class="outils-gauche">
+                <div class="navigation-jour">
+                  <button type="button" id="j-prec" class="bouton" aria-label="Jour précédent">‹</button>
+                  <input type="date" id="j-date" aria-label="Date">
+                  <button type="button" id="j-suiv" class="bouton" aria-label="Jour suivant">›</button>
+                </div>
+                <details class="menu-modeles" id="d-menu"><summary class="bouton" id="d-menu-titre"></summary><div class="be-menu-liste" id="d-modele" role="group"></div></details>
+              </div>
+              <button type="button" id="j-demain" class="bouton"></button>
+            </div>
             <div class="be-barre"><span class="etiq" id="etiq-courbes"></span><div class="be-cases" id="d-cases"></div></div>
             <div class="graphique haut"><canvas id="d-graph" role="img"></canvas></div>
             <p class="note" id="d-note"></p>
