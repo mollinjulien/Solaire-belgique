@@ -1,7 +1,7 @@
 /* Site du solaire belge (v2) : lit data/donnees.json (fabriqué par belgique/site_be.py).
    Onglets : Prévision (demain + tout l'historique, modèle au choix, courbes à cocher), Résultats (comparatif des modèles et d'Elia), Comment lire. */
 const $ = (id) => document.getElementById(id);
-const etat = { d: null, langue: "fr", onglet: "prevision", periode: "60", modele: "BE6", modeleR: "BE6", jour: null, graphs: {},
+const etat = { d: null, langue: "fr", onglet: "prevision", periode: "60", modele: "BE6", modeleR: "BE6", du: "", au: "", jour: null, graphs: {},
   cases: { fourchette: true, reel: true, elia: true, elia_f: false, naif: false, autres: false } };
 const FR = () => etat.langue === "fr";
 const t = (fr, en) => (FR() ? fr : en);
@@ -154,11 +154,15 @@ function afficherPrevision() {
 }
 
 /* ------------------------------------------------------------ onglet Résultats */
-const PERIODES = [["30", ["30 derniers jours", "Last 30 days"]], ["60", ["2 derniers mois", "Last 2 months"]], ["avril", ["Depuis avril 2026", "Since April 2026"]], ["direct", ["En direct seulement", "Live only"]]];
+const PERIODES = [["30", ["30 derniers jours", "Last 30 days"]], ["60", ["2 derniers mois", "Last 2 months"]], ["avril", ["Depuis avril 2026", "Since April 2026"]], ["direct", ["En direct seulement", "Live only"]], ["perso", ["Période personnalisée", "Custom period"]]];
 function joursPeriode(p) {
   const J = jours().filter((j) => etat.d.jours[j].s && etat.d.jours[j].s.Elia && !Object.values(etat.d.jours[j].m).some((x) => x.src === "tardif"));
   if (p === "direct") return J.filter((j) => Object.values(etat.d.jours[j].m).some((x) => x.src === "direct"));
   if (p === "tout") return J;
+  if (p === "perso") {                                                              // bornes incluses, remises dans l'ordre ; case vide = pas de borne
+    const [a, b] = etat.du && etat.au && etat.du > etat.au ? [etat.au, etat.du] : [etat.du, etat.au];
+    return J.filter((j) => (!a || j >= a) && (!b || j <= b));
+  }
   if (p === "avril") return J.filter((j) => j >= "2026-04-04");
   return J.slice(-Number(p));
 }
@@ -169,21 +173,31 @@ function resume(J, m) {
   return { n: K.length, jours: K, n_rmse: moy(KN.map((j) => etat.d.jours[j].s.Naif.rmse)), m_rmse_n: moy(KN.map((j) => etat.d.jours[j].s[m].rmse)), rmse: g(m, "rmse"), e_rmse: g("Elia", "rmse"), wink: g(m, "wink"), e_wink: g("Elia", "wink"), couv: g(m, "couv"), e_couv: g("Elia", "couv"),
     prod: moy(K.map((j) => etat.d.jours[j].r_moy)), gagnes: S.filter((s) => s[m].rmse < s.Elia.rmse).length };
 }
+function choisirPeriode(p) {
+  if (p === "perso" && etat.periode !== "perso") {                                  // on part de la période affichée
+    const T = joursPeriode("tout"), J = joursPeriode(etat.periode), K = J.length ? J : T;
+    ["r-du", "r-au"].forEach((id) => { $(id).min = T[0]; $(id).max = T[T.length - 1]; });
+    etat.du = $("r-du").value = K[0]; etat.au = $("r-au").value = K[K.length - 1];
+  }
+  etat.periode = p; afficherResultats();
+  const b = document.querySelector(`#r-periode [data-p="${p}"]`); if (b) b.focus();
+}
 function afficherResultats() {
   $("r-intro").textContent = t("Chaque jour, nos prévisions sont comparées à la production réellement mesurée, et à la prévision officielle publiée la veille à 11 h par le gestionnaire du réseau belge (Elia). Plus l'erreur est petite, mieux c'est.",
     "Every day our forecasts are compared with measured production, and with the official forecast published the day before at 11 am by the Belgian grid operator (Elia). Lower error is better.");
   $("r-periode").innerHTML = PERIODES.map(([k, l]) => `<button type="button" data-p="${k}" aria-pressed="${etat.periode === k}">${t(...l)}</button>`).join("");
-  $("r-periode").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { etat.periode = b.dataset.p; afficherResultats(); }));
+  $("r-periode").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { choisirPeriode(b.dataset.p); }));
+  $("r-perso").hidden = etat.periode !== "perso";
+  $("r-du-nom").textContent = t("Du", "From"); $("r-au-nom").textContent = t("au", "to");
   const J = joursPeriode(etat.periode);
   if (!J.length) {
-    $("r-chiffres").innerHTML = `<div class="be-chiffre"><div class="sous">${t("Pas encore de jour complet sur cette période : la production réelle d'un jour est connue le lendemain.", "No complete day yet for this period: actual output is known the day after.")}</div></div>`;
+    $("r-chiffres").innerHTML = `<div class="be-chiffre"><div class="sous">${etat.periode === "perso" ? t("Aucun jour noté entre ces deux dates.", "No scored day between these two dates.") : t("Pas encore de jour complet sur cette période : la production réelle d'un jour est connue le lendemain.", "No complete day yet for this period: actual output is known the day after.")}</div></div>`;
     ["r-table", "r-mois"].forEach((id) => { $(id).innerHTML = ""; });
     $("r-note").textContent = ""; if (etat.graphs["r-ecarts"]) etat.graphs["r-ecarts"].destroy();
     return;
   }
   const dispo = MODELES().filter((k) => resume(J, k).n > 0);
-  if (!dispo.includes(etat.modeleR)) etat.modeleR = dispo[0];
-  const m = etat.modeleR, R = resume(J, m);
+  const m = dispo.includes(etat.modeleR) ? etat.modeleR : dispo[0], R = resume(J, m);
   $("r-chiffres").innerHTML =
     `<div class="be-chiffre"><div class="petit">${t("Erreur moyenne de", "Average error of")} ${m}</div><div class="grand">${nb(R.rmse)} <small>MW</small></div><div class="sous">${t("soit", "i.e.")} ${pc(R.rmse / R.prod, 1)} ${t("de la production moyenne de jour", "of average daytime output")}</div></div>`
     + `<div class="be-chiffre"><div class="petit">${t("Par rapport à Elia", "Compared with Elia")}</div><div class="grand">${signe(R.rmse / R.e_rmse - 1)}</div><div class="sous">${t("d'erreur (Elia :", "error (Elia:")} ${nb(R.e_rmse)} MW)</div></div>`
@@ -206,8 +220,9 @@ function afficherResultats() {
     + `</tbody>`;
   $("r-table").querySelectorAll("tr[data-m]").forEach((tr) => tr.addEventListener("click", () => { etat.modeleR = tr.dataset.m; afficherResultats(); }));
   const nd = J.filter((j) => Object.values(etat.d.jours[j].m).some((x) => x.src === "direct")).length;
-  $("r-note").textContent = t(`${J.length} jours, du ${court(J[0])} au ${court(J[J.length - 1])} : ${nd} prévus en direct, les autres refaits sur le passé comme si on était la veille au matin. Tous les modèles, Elia et le repère naïf sont jugés sur les mêmes jours. Erreur en % = erreur moyenne / production moyenne entre le lever et le coucher du soleil. Repère naïf : on prévoit pour demain la production d'aujourd'hui (même quart d'heure) ; il sert à mesurer ce que les modèles apportent.`,
-    `${J.length} days, ${court(J[0])} to ${court(J[J.length - 1])}: ${nd} forecast live, the others replayed as if it were the morning before. All models, Elia and the naive benchmark are scored on the same days. Error in % = average error / average output between sunrise and sunset. Naive benchmark: tomorrow = today (same quarter-hour); it measures what the models add.`);
+  const memes = dispo.every((k) => resume(J, k).n === J.length);
+  $("r-note").textContent = t(`${J.length} jours, du ${court(J[0])} au ${court(J[J.length - 1])} : ${nd} prévus en direct, les autres refaits sur le passé comme si on était la veille au matin. ${memes ? "Tous les modèles, Elia et le repère naïf sont jugés sur les mêmes jours." : "Certains modèles ne couvrent pas toute la période (colonne « Jours ») : chacun est comparé à Elia et au repère naïf sur ses propres jours."} Erreur en % = erreur moyenne / production moyenne entre le lever et le coucher du soleil. Repère naïf : on prévoit pour demain la production d'aujourd'hui (même quart d'heure) ; il sert à mesurer ce que les modèles apportent.`,
+    `${J.length} days, ${court(J[0])} to ${court(J[J.length - 1])}: ${nd} forecast live, the others replayed as if it were the morning before. ${memes ? "All models, Elia and the naive benchmark are scored on the same days." : "Some models do not cover the whole period (Days column): each is compared with Elia and the naive benchmark on its own days."} Error in % = average error / average output between sunrise and sunset. Naive benchmark: tomorrow = today (same quarter-hour); it measures what the models add.`);
   // barres : écart d'erreur avec Elia, modèle choisi
   $("r-barres-titre").textContent = t(`Chaque jour : erreur de ${m} moins erreur d'Elia (MW)`, `Each day: ${m}'s error minus Elia's (MW)`);
   $("r-barres-note").textContent = t("Sous zéro (vert), nous avons fait mieux qu'Elia ce jour-là ; au-dessus (rouge), moins bien. Cliquez sur une barre pour ouvrir le jour.", "Below zero (green) we beat Elia that day; above (red) we did worse. Click a bar to open the day.");
@@ -274,6 +289,7 @@ function demarrer() {
   window.addEventListener("hashchange", () => { lireAncre(); afficher(); window.scrollTo(0, 0); });
   $("j-date").addEventListener("change", (e) => { if (etat.d.jours[e.target.value]) { etat.jour = e.target.value; afficherPrevision(); } });
   const pas = (k) => { const J = jours(), i = J.indexOf(etat.jour) + k; if (J[i]) { etat.jour = J[i]; afficherPrevision(); } };
+  [["r-du", "du"], ["r-au", "au"]].forEach(([id, k]) => $(id).addEventListener("change", (e) => { etat[k] = e.target.value; afficherResultats(); }));
   $("j-prec").addEventListener("click", () => pas(-1));
   $("j-suiv").addEventListener("click", () => pas(1));
   $("j-demain").addEventListener("click", () => { etat.jour = etat.d.demain; afficherPrevision(); });
