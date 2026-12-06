@@ -99,9 +99,9 @@ h1 em { font-style: normal; background: linear-gradient(transparent 62%, var(--b
 .drapeau-mini { position: absolute; right: -7px; bottom: -3px; width: 22px; height: 15px; border-radius: 3px;
   box-shadow: 0 0 0 2.5px var(--surface), 0 1px 3px 2.5px rgba(0, 0, 0, .12); }
 .icone-eolienne { color: var(--ink); }
-.icone-panneau .panneau { color: var(--ink); }
-.icone-panneau .petit-soleil { color: var(--jaune); transform-origin: 47px 15px; animation: tourne 30s linear infinite; }
-.zone:hover .petit-soleil { animation-duration: 8s; }
+.icone-soleil { color: var(--jaune); }
+.icone-soleil .rayons { transform-origin: 32px 32px; animation: tourne 40s linear infinite; }
+.zone:hover .rayons { animation-duration: 12s; }
 .icone-eolienne .rotor { transform-origin: 32px 24px; animation: tourne 5s linear infinite; }
 .zone:hover .rotor { animation-duration: 1.6s; }
 @keyframes tourne { to { transform: rotate(360deg); } }
