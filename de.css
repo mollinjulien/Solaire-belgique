@@ -1,30 +1,33 @@
 /* Partie 50Hertz du site (fichier du chat 50Hertz, 06/12/2026 ; règle du CLAUDE.md commun : site_be/de.* = chat 50Hertz).
-   1. Le sélecteur Belgique | 50Hertz, chargé aussi par index.html (seules règles qui touchent la page belge : .pays).
+   1. Le sélecteur Belgique | 50Hertz, chargé aussi par la page belge be.html (seules règles qui la touchent : .pays, .pays-accueil).
    2. Le reste ne vaut que pour de.html (body.de). */
 .pays { display: flex; gap: 0; margin: 18px 7px 4px; padding: 3px; border: 1px solid #3a3a3a; border-radius: 7px; background: #1e1e1e; }
 .pays a { flex: 1; padding: 6px 8px; border-radius: 5px; color: #cfcac0; font-size: 11px; font-weight: 600; letter-spacing: .2px; text-align: center; text-decoration: none; white-space: nowrap; }
 .pays a:hover { background: #2c2c2c; color: #fff; text-decoration: none; }
 .pays a[aria-current="page"] { background: #f2f0ea; color: #141414; }
 .pays a:focus-visible { outline: 2px solid var(--be-jaune, #e2b112); outline-offset: 1px; }
+.pays a.pays-accueil { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; padding: 6px 7px; }
+.pays-accueil svg { width: 14px; height: 14px; }
 @media (max-width: 980px) { .pays { margin: 8px 0 0; } }
 
 /* ---------------------------------------------------------------- page 50Hertz */
 body.de {
   --de-or: #e0a800; --de-rouge: #d0242b;
-  --m-AE4: #1f7a8c; --m-AE2: #b8327a; --m-AS1: #c97a00; --m-AS4: #7a4fa3;
+  --m-SP: #1f7a8c; --m-AP: #b8327a;
   --s-ges: #46658f; --bande-nous: rgba(31, 122, 140, .18);
+  --s-op: #8a6a12;                       /* repère Open-Predico (06/12/2026) : ocre foncé, trait mixte */
 }
-:root[data-theme="dark"] body.de { --m-AE4: #4cc3d9; --m-AE2: #f08cc0; --m-AS1: #f2b33d; --m-AS4: #b493e0; --s-ges: #8fb0dc; --bande-nous: rgba(76, 195, 217, .18); }
-body.de.solaire { --bande-nous: rgba(201, 122, 0, .2); }
-:root[data-theme="dark"] body.de.solaire { --bande-nous: rgba(242, 179, 61, .2); }
+:root[data-theme="dark"] body.de { --m-SP: #4cc3d9; --m-AP: #f08cc0; --s-ges: #8fb0dc; --s-op: #d8bd6a; --bande-nous: rgba(76, 195, 217, .18); }
+body.de.solaire { --m-AP: #c97a00; --m-SP: #7a4fa3; --bande-nous: rgba(201, 122, 0, .2); }
+:root[data-theme="dark"] body.de.solaire { --m-AP: #f2b33d; --m-SP: #b493e0; --bande-nous: rgba(242, 179, 61, .2); }
 body.de .navigation-laterale::before { background: linear-gradient(90deg, #1a1a1a 0 33.3%, var(--de-rouge) 33.3% 66.6%, var(--de-or) 66.6%); }
 body.de .identite-signe { color: var(--de-or); }
 body.de .onglets button[aria-selected="true"]::before { background: var(--de-or); }
 body.de .onglets button[aria-selected="true"] svg { color: var(--de-or); }
 body.de .tuile.principal { border-color: #cfe3e8; border-top: 3px solid var(--be-noir); background: #f3fafb; }
-body.de .tuile.principal .duo-valeurs > div:first-child .valeur { color: var(--m-AE4); }
+body.de .tuile.principal .duo-valeurs > div:first-child .valeur { color: var(--m-SP); }
 body.de.solaire .tuile.principal { border-color: #ecdcbd; background: #fff9ee; }
-body.de.solaire .tuile.principal .duo-valeurs > div:first-child .valeur { color: var(--m-AS1); }
+body.de.solaire .tuile.principal .duo-valeurs > div:first-child .valeur { color: var(--m-AP); }
 :root[data-theme="dark"] body.de .tuile.principal { background: #10201f; border-color: #1f4a4f; border-top-color: var(--de-or); }
 :root[data-theme="dark"] body.de.solaire .tuile.principal { background: #221d10; border-color: #4a3d16; }
 body.de .filieres { margin: 14px 0 0; }

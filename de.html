@@ -9,18 +9,18 @@
   <link rel="stylesheet" href="style.css?v=1">
   <link rel="stylesheet" href="design.css?v=1">
   <link rel="stylesheet" href="be.css?v=10">
-  <link rel="stylesheet" href="de.css?v=1">
+  <link rel="stylesheet" href="de.css?v=3">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
-  <script src="de.js?v=1" defer></script>
+  <script src="de.js?v=2" defer></script>
 </head>
 <body class="de">
   <a class="aller-contenu" href="#contenu"><span class="texte-fr">Aller au contenu</span><span class="texte-en">Skip to content</span></a>
   <aside class="navigation-laterale" aria-label="Navigation principale / Main navigation">
     <a class="identite" href="#prevision">
-      <svg class="identite-signe" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 24v18M20 24 9 12M20 24l14-4M20 24l-3-17" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="20" cy="24" r="3" fill="currentColor"/></svg>
+      <svg class="identite-signe" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 16 18.2 42h3.6L20 16z" fill="currentColor"/><path d="M20 15.5V3M20 15.5l10.8 6.2M20 15.5 9.2 21.7" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="20" cy="15.5" r="2.6" fill="currentColor"/></svg>
       <span class="identite-nom" lang="en">Wind &amp; solar forecast<span class="identite-pays">50Hertz · Germany</span></span>
     </a>
-    <nav class="pays" aria-label="Zone"><a href="./">Belgique</a><a href="de.html" aria-current="page">50Hertz</a></nav>
+    <nav class="pays" aria-label="Zone"><a class="pays-accueil" href="./" aria-label="Accueil / Home" title="Accueil / Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7M6.5 9.5V20h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></a><a href="be.html">Belgique</a><a href="de.html" aria-current="page">50Hertz</a></nav>
     <nav class="onglets" role="tablist" aria-label="Sections" aria-orientation="vertical">
       <button type="button" role="tab" id="tab-prevision" data-onglet="prevision" aria-controls="prevision"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 14l4-5 4 3 5-7"/></svg><span><span class="texte-fr">Prévision J+1</span><span class="texte-en">Forecast D+1</span></span></button>
       <button type="button" role="tab" id="tab-resultats" data-onglet="resultats" aria-controls="resultats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10m7 10V4m7 16v-7"/></svg><span><span class="texte-fr">Résultats</span><span class="texte-en">Track record</span></span></button>
@@ -126,6 +126,9 @@
         <h3 class="petit-titre"><span class="texte-fr">La prévision du gestionnaire</span><span class="texte-en">The grid operator's forecast</span></h3>
         <p class="texte-fr">Nous nous comparons à la prévision que 50Hertz publie la veille au soir, vers 18 h, donc après notre heure limite de 15 h : elle dispose de plus d'informations que nous. Elle n'a pas de fourchette.</p>
         <p class="texte-en">We compare ourselves with the forecast 50Hertz publishes the evening before, around 6 pm, i.e. after our 3 pm deadline: it has more information than we do. It has no range.</p>
+        <h3 class="petit-titre"><span class="texte-fr">Le modèle public Open-Predico</span><span class="texte-en">The Open-Predico public model</span></h3>
+        <p class="texte-fr">Nous nous comparons aussi à Open-Predico, un modèle de prévision public et libre, publié avec ses résultats pour cette zone. Il est recalculé ici chaque jour avant 15 h, avec sa recette publiée et les mêmes informations que nos modèles. Faire mieux que lui montre ce que nos modèles apportent de plus qu'un modèle prêt à l'emploi.</p>
+        <p class="texte-en">We also compare ourselves with Open-Predico, an open public forecasting model published with its results for this area. It is recomputed here every day before 3 pm, with its published recipe and the same information as our models. Beating it shows what our models add on top of an off-the-shelf model.</p>
         <h3 class="petit-titre"><span class="texte-fr">Prévisions en direct et prévisions refaites</span><span class="texte-en">Live and replayed forecasts</span></h3>
         <p class="texte-fr">Depuis le 7 décembre 2026, les prévisions sont faites en direct chaque jour avant 15 h. Avant, elles ont été <b>refaites sur le passé</b> en se plaçant chaque jour comme si on était la veille à 14 h, avec seulement ce qui était connu à ce moment-là. Les deux sont signalées sur la page.</p>
         <p class="texte-en">Since 7 December 2026, forecasts are made live every day before 3 pm. Before that, they were <b>replayed on past data</b>, each day as if it were 2 pm the day before, using only what was known at that time. Both are labelled on the page.</p>
