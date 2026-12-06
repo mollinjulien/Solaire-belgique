@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prévision éolien et solaire de la zone 50Hertz à J+1</title>
+  <meta name="description" content="Prévision quotidienne de la production éolienne et solaire de la zone 50Hertz (est de l'Allemagne), au quart d'heure, avec une fourchette, comparée chaque jour à la production réelle et à la prévision du gestionnaire de réseau.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e0a800'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="design.css?v=1">
+  <link rel="stylesheet" href="be.css?v=10">
+  <link rel="stylesheet" href="de.css?v=1">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+  <script src="de.js?v=1" defer></script>
+</head>
+<body class="de">
+  <a class="aller-contenu" href="#contenu"><span class="texte-fr">Aller au contenu</span><span class="texte-en">Skip to content</span></a>
+  <aside class="navigation-laterale" aria-label="Navigation principale / Main navigation">
+    <a class="identite" href="#prevision">
+      <svg class="identite-signe" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 24v18M20 24 9 12M20 24l14-4M20 24l-3-17" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="20" cy="24" r="3" fill="currentColor"/></svg>
+      <span class="identite-nom" lang="en">Wind &amp; solar forecast<span class="identite-pays">50Hertz · Germany</span></span>
+    </a>
+    <nav class="pays" aria-label="Zone"><a href="./">Belgique</a><a href="de.html" aria-current="page">50Hertz</a></nav>
+    <nav class="onglets" role="tablist" aria-label="Sections" aria-orientation="vertical">
+      <button type="button" role="tab" id="tab-prevision" data-onglet="prevision" aria-controls="prevision"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 14l4-5 4 3 5-7"/></svg><span><span class="texte-fr">Prévision J+1</span><span class="texte-en">Forecast D+1</span></span></button>
+      <button type="button" role="tab" id="tab-resultats" data-onglet="resultats" aria-controls="resultats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10m7 10V4m7 16v-7"/></svg><span><span class="texte-fr">Résultats</span><span class="texte-en">Track record</span></span></button>
+      <button type="button" role="tab" id="tab-apropos" data-onglet="apropos" aria-controls="apropos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span><span class="texte-fr">Comment lire</span><span class="texte-en">How to read</span></span></button>
+    </nav>
+    <details class="parametres">
+      <summary>
+        <svg class="parametres-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h7m4 0h5M4 12h2m4 0h10M4 18h10m4 0h2"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg>
+        <span class="texte-fr">Paramètres</span><span class="texte-en">Settings</span>
+      </summary>
+      <div class="reglages">
+        <div class="reglage">
+          <span><span class="texte-fr">Langue</span><span class="texte-en">Language</span></span>
+          <button type="button" id="langue" aria-label="Switch to English">EN</button>
+        </div>
+        <div class="reglage">
+          <span id="theme-libelle"><span class="texte-fr">Mode nuit</span><span class="texte-en">Dark mode</span></span>
+          <button type="button" id="theme" aria-labelledby="theme-libelle" aria-pressed="false"></button>
+        </div>
+      </div>
+    </details>
+  </aside>
+  <header class="entete">
+    <div class="entete-haut"><div class="titre-bloc"><h1>
+      <span class="texte-fr">Prévision éolien et solaire de la zone 50Hertz à J+1</span><span class="texte-en">50Hertz wind and solar forecast, day ahead</span>
+    </h1>
+    <div class="segments grands filieres" id="filiere" role="group" aria-label="Filière / Technology"></div>
+    </div></div>
+  </header>
+
+  <main id="contenu" tabindex="-1">
+    <!-- ================================================ PRÉVISION (demain + historique) -->
+    <section id="prevision" role="tabpanel" aria-labelledby="tab-prevision" class="panneau">
+      <p id="maj" class="maj"></p>
+      <div class="bloc-jour">
+        <div class="titre-jour"><h2 id="d-titre"></h2><span id="j-badge" class="badge fort"></span></div>
+        <div id="d-alerte" class="alerte echec" hidden></div>
+        <div class="be-grille">
+          <div class="tuiles be-tuiles" id="d-tuiles"></div>
+          <div class="carte">
+            <div class="barre-outils">
+              <div class="outils-gauche">
+                <div class="navigation-jour">
+                  <button type="button" id="j-prec" class="bouton" aria-label="Jour précédent">‹</button>
+                  <input type="date" id="j-date" aria-label="Date">
+                  <button type="button" id="j-suiv" class="bouton" aria-label="Jour suivant">›</button>
+                </div>
+                <details class="menu-modeles" id="d-menu"><summary class="bouton" id="d-menu-titre"></summary><div class="be-menu-liste" id="d-modele" role="group"></div></details>
+              </div>
+              <button type="button" id="j-demain" class="bouton"></button>
+            </div>
+            <div class="be-barre"><span class="etiq" id="etiq-courbes"></span><div class="be-cases" id="d-cases"></div></div>
+            <div class="graphique haut"><canvas id="d-graph" role="img"></canvas></div>
+            <p class="note" id="d-note"></p>
+          </div>
+        </div>
+        <div class="carte">
+          <h3 class="petit-titre" id="d-table-titre"></h3>
+          <div class="cadre-table libre"><table id="d-table" class="table-donnees"></table></div>
+          <p class="note" id="d-table-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================ RÉSULTATS -->
+    <section id="resultats" role="tabpanel" aria-labelledby="tab-resultats" class="panneau" hidden>
+      <div class="carte">
+        <p class="intro" id="r-intro"></p>
+        <div class="segments" id="r-periode" role="group"></div>
+        <div class="be-perso" id="r-perso" hidden>
+          <label><span id="r-du-nom"></span> <input type="date" id="r-du"></label>
+          <label><span id="r-au-nom"></span> <input type="date" id="r-au"></label>
+        </div>
+        <div class="be-chiffres" id="r-chiffres"></div>
+        <h3 class="petit-titre" id="r-comp-titre"></h3>
+        <div class="be-barre"><span class="etiq" id="etiq-modeles"></span><details class="be-menu" id="r-menu"><summary id="r-menu-titre"></summary><div class="be-menu-liste" id="r-cases" role="group" aria-labelledby="etiq-modeles"></div></details></div>
+        <div class="cadre-table libre"><table id="r-table" class="table-donnees"></table></div>
+        <p class="note" id="r-note"></p>
+      </div>
+      <div class="carte">
+        <h3 class="petit-titre" id="r-barres-titre"></h3>
+        <p class="note" id="r-barres-note"></p>
+        <div class="graphique moyen"><canvas id="r-ecarts" role="img"></canvas></div>
+      </div>
+      <div class="carte">
+        <h3 class="petit-titre" id="r-mois-titre"></h3>
+        <div class="cadre-table libre"><table id="r-mois" class="table-donnees"></table></div>
+      </div>
+    </section>
+
+    <!-- ================================================ COMMENT LIRE -->
+    <section id="apropos" role="tabpanel" aria-labelledby="tab-apropos" class="panneau" hidden>
+      <div class="carte be-texte">
+        <h3 class="petit-titre"><span class="texte-fr">Ce que montre cette page</span><span class="texte-en">What this page shows</span></h3>
+        <p class="texte-fr">Chaque jour, avant 15 h, nous prévoyons pour le lendemain la production de toutes les éoliennes (sur terre et en mer Baltique) et de tous les panneaux solaires de la zone 50Hertz, quart d'heure par quart d'heure (en mégawatts, MW). Cette zone couvre l'est de l'Allemagne : Berlin, Brandebourg, Hambourg, Mecklembourg-Poméranie-Occidentale, Saxe, Saxe-Anhalt et Thuringe. 15 h la veille est l'heure limite de Predico, le concours de prévision auquel participe 50Hertz, le gestionnaire du réseau de la zone.</p>
+        <p class="texte-en">Every day, before 3 pm, we forecast for the next day the output of all wind turbines (onshore and in the Baltic Sea) and all solar panels of the 50Hertz control area, quarter-hour by quarter-hour (in megawatts, MW). The area covers eastern Germany: Berlin, Brandenburg, Hamburg, Mecklenburg-Western Pomerania, Saxony, Saxony-Anhalt and Thuringia. 3 pm the day before is the deadline of Predico, the forecasting challenge joined by 50Hertz, the area's grid operator.</p>
+        <h3 class="petit-titre"><span class="texte-fr">La ligne et la fourchette</span><span class="texte-en">The line and the band</span></h3>
+        <p class="texte-fr">La <b>ligne</b> est notre prévision centrale : une chance sur deux que la production soit au-dessus, une sur deux en dessous. La <b>bande colorée</b> est la fourchette : la production devrait y tomber 8 quarts d'heure sur 10. Une bande large veut dire que la météo est incertaine (front qui peut arriver plus tôt ou plus tard, nuages qui passent).</p>
+        <p class="texte-en">The <b>line</b> is our central forecast: even odds that production ends up above or below it. The <b>shaded band</b> is the range: production should fall inside it 8 quarter-hours out of 10. A wide band means uncertain weather (a front that may arrive earlier or later, passing clouds).</p>
+        <h3 class="petit-titre"><span class="texte-fr">Les deux notes</span><span class="texte-en">The two scores</span></h3>
+        <p class="texte-fr"><b>Erreur moyenne</b> : écart typique entre la ligne et la production réelle, en MW (racine de l'erreur quadratique moyenne, RMSE). Exemple : 900 MW d'erreur un jour de vent où les éoliennes produisent 12 000 MW.<br><b>Note de la fourchette</b> (score de Winkler) : largeur de la bande, plus une pénalité de 10 fois l'écart chaque fois que la production sort de la bande. Plus petit = mieux.</p>
+        <p class="texte-en"><b>Average error</b>: typical gap between the line and actual production, in MW (root mean squared error, RMSE).<br><b>Band score</b> (Winkler score): width of the band, plus a penalty of 10 times the miss whenever production falls outside. Lower is better.</p>
+        <h3 class="petit-titre"><span class="texte-fr">La prévision du gestionnaire</span><span class="texte-en">The grid operator's forecast</span></h3>
+        <p class="texte-fr">Nous nous comparons à la prévision que 50Hertz publie la veille au soir, vers 18 h, donc après notre heure limite de 15 h : elle dispose de plus d'informations que nous. Elle n'a pas de fourchette.</p>
+        <p class="texte-en">We compare ourselves with the forecast 50Hertz publishes the evening before, around 6 pm, i.e. after our 3 pm deadline: it has more information than we do. It has no range.</p>
+        <h3 class="petit-titre"><span class="texte-fr">Prévisions en direct et prévisions refaites</span><span class="texte-en">Live and replayed forecasts</span></h3>
+        <p class="texte-fr">Depuis le 7 décembre 2026, les prévisions sont faites en direct chaque jour avant 15 h. Avant, elles ont été <b>refaites sur le passé</b> en se plaçant chaque jour comme si on était la veille à 14 h, avec seulement ce qui était connu à ce moment-là. Les deux sont signalées sur la page.</p>
+        <p class="texte-en">Since 7 December 2026, forecasts are made live every day before 3 pm. Before that, they were <b>replayed on past data</b>, each day as if it were 2 pm the day before, using only what was known at that time. Both are labelled on the page.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied" id="pied"></footer>
+</body>
+</html>
