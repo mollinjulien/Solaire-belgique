@@ -3,16 +3,16 @@
   --page: #f4f3f0; --surface: #fff; --ink: #161616; --ink-2: #4a4843; --muted: #7c786f; --border: #e4e1da; --grid: #ece9e2;
   --noir: #141414; --jaune: #e2b112; --rouge: #c8282f; --or: #f2c230;
   --be-trait: #a87f00; --be-bande: rgba(226, 177, 18, .26);
-  --de-vent: #3d5a99; --de-vent-bande: rgba(61, 90, 153, .16); --de-sol: #d39b00;
+  --de-vent: #3d5a99; --de-vent-bande: rgba(61, 90, 153, .16); --de-sol: #c98a00; --de-sol-bande: rgba(232, 160, 0, .2);
   --ombre: 0 1px 2px rgba(20, 20, 20, .04), 0 8px 28px rgba(20, 20, 20, .06);
   --ombre-haute: 0 2px 4px rgba(20, 20, 20, .05), 0 22px 48px rgba(20, 20, 20, .12);
-  --rayon: 20px;
+  --rayon: 20px; --bloc: #ebe9e3;
 }
 :root[data-theme="dark"] {
   --page: #0e0e0e; --surface: #171717; --ink: #f2f0ea; --ink-2: #cfcac0; --muted: #a39e93; --border: #2c2c2c; --grid: #262626;
   --be-trait: #f2c230; --be-bande: rgba(242, 194, 48, .2);
-  --de-vent: #8fb0dc; --de-vent-bande: rgba(143, 176, 220, .16); --de-sol: #f2c230;
-  --ombre: none; --ombre-haute: 0 18px 44px rgba(0, 0, 0, .55);
+  --de-vent: #8fb0dc; --de-vent-bande: rgba(143, 176, 220, .16); --de-sol: #ffb52e; --de-sol-bande: rgba(255, 181, 46, .18);
+  --ombre: none; --ombre-haute: 0 18px 44px rgba(0, 0, 0, .55); --bloc: #121212;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -60,9 +60,23 @@ h1 { max-width: 15ch; margin: 0 auto; font-size: clamp(36px, 6.4vw, 72px); line-
 h1 em { font-style: normal; background: linear-gradient(transparent 62%, var(--be-bande) 62%); }
 .chapo { max-width: 620px; margin: 22px auto 0; color: var(--ink-2); font-size: clamp(15px, 1.7vw, 18px); }
 
-/* les deux cartes */
-.zones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 28px); }
-.zone { position: relative; display: flex; flex-direction: column; gap: 18px; padding: 26px 26px 22px; overflow: hidden; border: 1px solid var(--border);
+/* les cartes, regroupées par pays : un bloc Belgique (1 carte), un bloc Allemagne de l'Est - 50Hertz (2 cartes) */
+.zones { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 2vw, 24px); max-width: 680px; margin: 0 auto; }
+.pays-bloc { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--border); border-radius: 28px; background: var(--bloc); }
+.pays-de { grid-template-columns: minmax(0, 1fr); }
+.pays-tete { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: 2px 6px 0; color: var(--ink); font-size: 12.5px; font-weight: 800;
+  letter-spacing: 1.6px; text-transform: uppercase; }
+.pays-tete small { margin-left: auto; color: var(--muted); font-size: 11.5px; font-weight: 600; letter-spacing: .3px; text-transform: none; white-space: nowrap; }
+@media (min-width: 700px) {
+  .pays-de { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zones { max-width: 980px; }
+}
+@media (min-width: 1080px) {
+  .zones { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); max-width: none; }
+  .zones { grid-template-rows: repeat(6, auto); }
+  .pays-bloc { grid-row: 1 / span 6; grid-template-rows: subgrid; }      /* lignes communes aux deux blocs : courbes et chiffres alignés */
+}
+.zone { position: relative; display: flex; flex-direction: column; gap: 18px; padding: 24px 22px 20px; overflow: hidden; border: 1px solid var(--border);
   border-radius: var(--rayon); background: var(--surface); box-shadow: var(--ombre); text-decoration: none;
   transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s, border-color .35s; }
 .zone::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: var(--accent); transform: scaleX(.18); transform-origin: left;
@@ -77,24 +91,25 @@ h1 em { font-style: normal; background: linear-gradient(transparent 62%, var(--b
 .drapeau-be i:nth-child(1) { background: var(--noir); } .drapeau-be i:nth-child(2) { background: #fdda24; } .drapeau-be i:nth-child(3) { background: #ef3340; }
 .drapeau-de { flex-direction: column; }
 .drapeau-de i:nth-child(1) { background: #000; } .drapeau-de i:nth-child(2) { background: #dd0000; } .drapeau-de i:nth-child(3) { background: #ffce00; }
-.zone-pays { font-size: 13px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; }
-.zone-pays small { margin-left: 8px; color: var(--muted); font-size: 11px; letter-spacing: 1px; }
-.etiquette { margin-left: auto; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink-2); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.zone-filiere { font-size: 12px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; color: var(--ink-2); }
 .zone-corps { display: grid; grid-template-columns: 64px 1fr; column-gap: 18px; align-items: center; }
 .zone-icone { grid-row: span 2; width: 64px; height: 64px; }
 .icone-soleil { color: var(--jaune); }
 .icone-soleil .rayons { transform-origin: 32px 32px; animation: tourne 40s linear infinite; }
 .icone-eolienne { color: var(--ink); }
+.icone-panneau .panneau { color: var(--ink); }
+.icone-panneau .petit-soleil { color: var(--jaune); transform-origin: 47px 15px; animation: tourne 30s linear infinite; }
+.zone:hover .petit-soleil { animation-duration: 8s; }
 .icone-eolienne .rotor { transform-origin: 32px 24px; animation: tourne 5s linear infinite; }
 .zone:hover .rotor { animation-duration: 1.6s; }
 .zone:hover .rayons { animation-duration: 12s; }
 @keyframes tourne { to { transform: rotate(360deg); } }
-.zone h2 { margin: 0; font-size: clamp(21px, 2.3vw, 27px); line-height: 1.15; letter-spacing: -.02em; }
+.zone h2 { margin: 0; font-size: clamp(20px, 1.9vw, 24px); line-height: 1.15; letter-spacing: -.02em; }
 .zone-desc { margin: 6px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
 
 /* petite courbe de demain */
 .courbe { margin: 0; padding: 14px 14px 8px; border-radius: 14px; background: var(--page); min-height: 168px; }
-.courbe-titre { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+.courbe-titre { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
 .courbe-titre .direct { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); letter-spacing: .3px; text-transform: none; font-weight: 600; }
 .courbe-titre .direct::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #2a9d63; box-shadow: 0 0 0 0 rgba(42, 157, 99, .5); animation: pouls 2.4s infinite; }
 @keyframes pouls { 70% { box-shadow: 0 0 0 7px rgba(42, 157, 99, 0); } 100% { box-shadow: 0 0 0 0 rgba(42, 157, 99, 0); } }
@@ -105,6 +120,7 @@ h1 em { font-style: normal; background: linear-gradient(transparent 62%, var(--b
 .courbe .ligne-be { fill: none; stroke: var(--be-trait); stroke-width: 2.4; stroke-linejoin: round; }
 .courbe .bande-vent { fill: var(--de-vent-bande); }
 .courbe .ligne-vent { fill: none; stroke: var(--de-vent); stroke-width: 2.4; stroke-linejoin: round; }
+.courbe .bande-sol { fill: var(--de-sol-bande); }
 .courbe .ligne-sol { fill: none; stroke: var(--de-sol); stroke-width: 2.4; stroke-linejoin: round; }
 .courbe .trace { stroke-dasharray: var(--long, 2000); stroke-dashoffset: var(--long, 2000); animation: trace 1.4s .2s cubic-bezier(.4, 0, .2, 1) forwards; }
 .courbe .apparait { opacity: 0; animation: apparait .8s .5s forwards; }
@@ -140,20 +156,21 @@ h1 em { font-style: normal; background: linear-gradient(transparent 62%, var(--b
 .pied-mention { flex-basis: 100%; }
 
 @supports (grid-template-rows: subgrid) {
-  .zones { grid-auto-rows: auto; }
-  .zone { display: grid; grid-row: span 5; grid-template-rows: subgrid; }     /* courbes et chiffres alignés d'une carte à l'autre */
+  @media (min-width: 700px) { .zone { display: grid; grid-row: span 5; grid-template-rows: subgrid; } }   /* courbes et chiffres alignés d'une carte à l'autre */
 }
 @media (max-width: 860px) {
-  .zones { grid-template-columns: 1fr; }
   .principes { grid-template-columns: 1fr; gap: 12px; }
   .zone { padding: 22px 18px 18px; }
 }
+@media (max-width: 600px) {
+  .pays-bloc { padding: 10px; border-radius: 24px; }
+  .pays-tete { flex-wrap: wrap; row-gap: 2px; }
+  .pays-tete small { flex-basis: 100%; margin-left: 36px; }
+}
 @media (max-width: 420px) {
-  .etiquette { display: none; }
   .zone-corps { grid-template-columns: 48px 1fr; column-gap: 14px; }
   .zone-icone { width: 48px; height: 48px; }
   .chiffres dd { font-size: 19px; }
-  .courbe-titre { flex-direction: column; gap: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -306,8 +306,8 @@ function pied() {
   $("pied").innerHTML = `<div class="contact"><div class="contact-qui"><span class="contact-titre">Contact</span><span class="contact-nom">Julien Mollin</span></div><div class="contact-liens">`
     + `<a class="contact-lien linkedin" href="https://www.linkedin.com/in/julien-mollin/" target="_blank" rel="noopener" aria-label="LinkedIn : Julien Mollin">${li}<span>LinkedIn</span></a>`
     + `<a class="contact-lien" href="mailto:mollinjulien@gmail.com">${mail}<span>mollinjulien@gmail.com</span></a></div></div>`
-    + `<p class="mentions">${t("Réalisé avec l'aide de Claude (Anthropic). Production mesurée et prévision de 50Hertz : ENTSO-E Transparency Platform. Aucune garantie : ces prévisions ne doivent pas servir à des décisions financières ou d'exploitation.",
-      "Built with the help of Claude (Anthropic). Measured output and 50Hertz forecast: ENTSO-E Transparency Platform. No warranty: these forecasts must not be used for financial or operational decisions.")}</p>`;
+    + `<p class="mentions">${t("Production mesurée et prévision de 50Hertz : ENTSO-E Transparency Platform. Aucune garantie : ces prévisions ne doivent pas servir à des décisions financières ou d'exploitation.",
+      "Measured output and 50Hertz forecast: ENTSO-E Transparency Platform. No warranty: these forecasts must not be used for financial or operational decisions.")}</p>`;
 }
 function afficher() {
   document.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.onglet === etat.onglet; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
@@ -331,6 +331,8 @@ function demarrer() {
   etat.langue = lire("langue_be") || "fr";                                                  // mêmes réglages de langue et de thème que la partie belge
   document.documentElement.dataset.theme = lire("theme_be2") || "light";
   etat.filiere = lire("filiere_de") === "solaire" ? "solaire" : "eolien";
+  const demande = new URLSearchParams(location.search).get("filiere");                     // lien de la page d'entrée : de.html?filiere=solaire
+  if (demande === "eolien" || demande === "solaire") { etat.filiere = demande; ecrire("filiere_de", demande); }
   document.body.classList.toggle("solaire", etat.filiere === "solaire");
   try { Object.assign(etat.cases, JSON.parse(lire("cases_de") || "{}")); } catch (e) { /* réglages par défaut */ }
   try { Object.assign(etat.vus, JSON.parse(lire("vus_de2") || "{}")); } catch (e) { /* réglages par défaut */ }

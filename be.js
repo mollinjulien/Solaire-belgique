@@ -272,8 +272,8 @@ function pied() {
   $("pied").innerHTML = `<div class="contact"><div class="contact-qui"><span class="contact-titre">Contact</span><span class="contact-nom">Julien Mollin</span></div><div class="contact-liens">`
     + `<a class="contact-lien linkedin" href="https://www.linkedin.com/in/julien-mollin/" target="_blank" rel="noopener" aria-label="LinkedIn : Julien Mollin">${li}<span>LinkedIn</span></a>`
     + `<a class="contact-lien" href="mailto:mollinjulien@gmail.com">${mail}<span>mollinjulien@gmail.com</span></a></div></div>`
-    + `<p class="mentions">${t("Réalisé avec l'aide de Claude (Anthropic). Production mesurée et prévisions d'Elia : Elia Open Data. Aucune garantie : ces prévisions ne doivent pas servir à des décisions financières ou d'exploitation.",
-      "Built with the help of Claude (Anthropic). Measured output and Elia's forecasts: Elia Open Data. No warranty: these forecasts must not be used for financial or operational decisions.")}</p>`;
+    + `<p class="mentions">${t("Production mesurée et prévisions d'Elia : Elia Open Data. Aucune garantie : ces prévisions ne doivent pas servir à des décisions financières ou d'exploitation.",
+      "Measured output and Elia's forecasts: Elia Open Data. No warranty: these forecasts must not be used for financial or operational decisions.")}</p>`;
 }
 function afficher() {
   document.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.onglet === etat.onglet; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });

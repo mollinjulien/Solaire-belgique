@@ -83,27 +83,30 @@ function carteBe() {
   $("carte-be").setAttribute("aria-label", t(`Belgique, solaire : ${nombre(somme(q50) * 0.25 / 1000, 1)} GWh attendus le ${jourLong(k)}. Voir la prévision.`,
     `Belgium, solar: ${nombre(somme(q50) * 0.25 / 1000, 1)} GWh expected on ${jourLong(k)}. See the forecast.`));
 }
-function carteDe() {
-  const d = etat.de, fig = $("courbe-de"), ch = $("chiffres-de");
+const DE = {                                // deux prévisions distinctes de la zone 50Hertz
+  eolien: { cle: "eol", bande: "bande-vent", ligne: "ligne-vent", c: "var(--de-vent)", cb: "var(--de-vent-bande)",
+            nom: ["éolien", "wind"], pays: ["Allemagne de l'Est, zone 50Hertz, éolien", "Eastern Germany, 50Hertz zone, wind"] },
+  solaire: { cle: "sol", bande: "bande-sol", ligne: "ligne-sol", c: "var(--de-sol)", cb: "var(--de-sol-bande)",
+             nom: ["solaire", "solar"], pays: ["Allemagne de l'Est, zone 50Hertz, solaire", "Eastern Germany, 50Hertz zone, solar"] } };
+function carteDe(f) {
+  const d = etat.de, z = DE[f], fig = $("courbe-de-" + z.cle), ch = $("chiffres-de-" + z.cle);
   if (d === undefined) { fig.innerHTML = `<div class="courbe-vide">${t("Chargement…", "Loading…")}</div>`; ch.innerHTML = ""; return; }
-  if (!d) { fig.innerHTML = `<div class="courbe-vide">${t("Prévision indisponible pour l'instant", "Forecast unavailable right now")}</div>`; ch.innerHTML = ""; return; }
-  const E = d.filieres.eolien, S = d.filieres.solaire;
-  const pE = (j) => j.principal || E.principal, pS = (j) => j.principal || S.principal;
-  const k = dernierJour(E.jours, pE); if (!k || !S.jours[k]) { etat.de = null; return carteDe(); }
-  const je = E.jours[k], js = S.jours[k], n = je.n || 96;
-  const v10 = serie(je, "q10", pE(je)), v50 = serie(je, "q50", pE(je)), v90 = serie(je, "q90", pE(je)), s50 = serie(js, "q50", pS(js)) || new Array(n).fill(null);
-  const ymax = Math.max(1, ...v90.filter((x) => x != null), ...s50.filter((x) => x != null)) * 1.08;
+  const F = d && d.filieres && d.filieres[f];
+  const pF = (j) => j.principal || (F && F.principal);
+  const k = F ? dernierJour(F.jours, pF) : null;
+  if (!k) { fig.innerHTML = `<div class="courbe-vide">${t("Prévision indisponible pour l'instant", "Forecast unavailable right now")}</div>`; ch.innerHTML = ""; return; }
+  const j = F.jours[k], p = pF(j), n = j.n || 96;
+  const q10 = serie(j, "q10", p), q50 = serie(j, "q50", p), q90 = serie(j, "q90", p);
+  const ymax = Math.max(1, ...q90.filter((x) => x != null)) * 1.08, P = pic(q50), g = somme(q50) * 0.25 / 1000;
   const titre = k === d.demain ? t("Demain", "Tomorrow") : t("Dernière prévision", "Latest forecast");
-  fig.innerHTML = `<figcaption class="courbe-titre"><span>${titre} · ${jourLong(k)}</span><span class="direct">${t("calculée le", "made")} ${calculeA(je.calcule_le)}</span></figcaption>`
-    + `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${cadre(n)}<path class="bande-vent apparait" d="${bande(v10, v90, n, ymax)}"/>`
-    + `<path class="ligne-vent trace" d="${chemin(v50, n, ymax)}"/><path class="ligne-sol trace" d="${chemin(s50, n, ymax)}"/></svg>`
-    + `<div class="legende"><span style="--c: var(--de-vent)">${t("éolien", "wind")}</span><span style="--c: var(--de-sol)">${t("solaire", "solar")}</span></div>`;
+  fig.innerHTML = `<figcaption class="courbe-titre"><span>${titre} · ${jourLong(k)}</span><span class="direct">${t("calculée le", "made")} ${calculeA(j.calcule_le)}</span></figcaption>`
+    + `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${cadre(n)}<path class="${z.bande} apparait" d="${bande(q10, q90, n, ymax)}"/><path class="${z.ligne} trace" d="${chemin(q50, n, ymax)}"/></svg>`
+    + `<div class="legende"><span style="--c: ${z.c}">${t("prévision", "forecast")}</span><span style="--c: ${z.cb}">${t("fourchette 8 fois sur 10", "8-in-10 range")}</span></div>`;
   animer(fig);
-  const gE = somme(v50) * 0.25 / 1000, gS = somme(s50) * 0.25 / 1000;
-  ch.innerHTML = `<div style="--c: var(--de-vent)"><dt>${t("Éolien attendu", "Expected wind")}</dt><dd>${nombre(gE, gE < 10 ? 1 : 0)}<small>GWh</small><span class="sous">${t("pic", "peak")} ${nombre(pic(v50).m)} MW</span></dd></div>`
-    + `<div style="--c: var(--de-sol)"><dt>${t("Solaire attendu", "Expected solar")}</dt><dd>${nombre(gS, gS < 10 ? 1 : 0)}<small>GWh</small><span class="sous">${t("pic", "peak")} ${nombre(pic(s50).m)} MW</span></dd></div>`;
-  $("carte-de").setAttribute("aria-label", t(`Allemagne de l'Est, zone 50Hertz : ${nombre(gE, 0)} GWh d'éolien et ${nombre(gS, 1)} GWh de solaire attendus le ${jourLong(k)}. Voir la prévision.`,
-    `Eastern Germany, 50Hertz zone: ${nombre(gE, 0)} GWh of wind and ${nombre(gS, 1)} GWh of solar expected on ${jourLong(k)}. See the forecast.`));
+  ch.innerHTML = `<div style="--c: ${z.c}"><dt>${t("Énergie attendue", "Expected energy")}</dt><dd>${nombre(g, g < 10 ? 1 : 0)}<small>GWh</small></dd></div>`
+    + `<div style="--c: var(--ink)"><dt>${t("Pic", "Peak")}</dt><dd>${nombre(P.m)}<small>MW</small><span class="sous">${t("vers", "around")} ${heureDe(P.k)}</span></dd></div>`;
+  $("carte-de-" + z.cle).setAttribute("aria-label", t(`${z.pays[0]} : ${nombre(g, g < 10 ? 1 : 0)} GWh attendus le ${jourLong(k)}. Voir la prévision.`,
+    `${z.pays[1]}: ${nombre(g, g < 10 ? 1 : 0)} GWh expected on ${jourLong(k)}. See the forecast.`));
 }
 
 /* ------------------------------------------------------------ réglages */
@@ -114,7 +117,7 @@ function afficher() {
   $("theme").setAttribute("aria-pressed", document.documentElement.dataset.theme === "dark");
   $("theme").setAttribute("title", t("Mode nuit", "Dark mode"));
   document.title = t("Prévisions solaire et éolien à J+1 · Belgique et 50Hertz", "Day-ahead solar and wind forecasts · Belgium and 50Hertz");
-  carteBe(); carteDe();
+  carteBe(); carteDe("eolien"); carteDe("solaire");
 }
 function demarrer() {
   etat.langue = lire("langue_be") || "fr";                                        // mêmes réglages que les deux pages
@@ -127,6 +130,6 @@ function demarrer() {
   afficher();
   const charger = (u) => fetch(u, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   charger("data/donnees.json").then((d) => { etat.be = d; carteBe(); });
-  charger("data/donnees_50hertz.json").then((d) => { etat.de = d; carteDe(); });
+  charger("data/donnees_50hertz.json").then((d) => { etat.de = d; carteDe("eolien"); carteDe("solaire"); });
 }
 document.addEventListener("DOMContentLoaded", demarrer);
