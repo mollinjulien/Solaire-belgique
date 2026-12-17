@@ -1,8 +1,8 @@
 /* Site du solaire belge (v2) : lit data/donnees.json (fabriqué par belgique/site_be.py).
    Onglets : Prévision (demain + tout l'historique, modèle au choix, courbes à cocher), Résultats (comparatif des modèles et d'Elia), Comment lire. */
 const $ = (id) => document.getElementById(id);
-const etat = { d: null, langue: "fr", onglet: "prevision", periode: "60", modele: "BE7", modeleR: "BE8", du: "", au: "", jour: null, graphs: {},
-  cases: { fourchette: true, reel: true, elia: true, elia_f: false, naif: false, autres: false }, vus: { BE8: true, BE6: true, Elia: true, Naif: true } };
+const etat = { d: null, langue: "fr", onglet: "prevision", periode: "60", modele: "BE9", modeleR: "BE9", du: "", au: "", jour: null, graphs: {},
+  cases: { fourchette: true, reel: true, elia: true, elia_f: false, naif: false, autres: false }, vus: { BE9: true, BE8: true, BE6: true, Elia: true, Naif: true } };
 const FR = () => etat.langue === "fr";
 const t = (fr, en) => (FR() ? fr : en);
 function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -18,8 +18,9 @@ const couleur = (m) => css("--m-" + m);
 const jours = () => Object.keys(etat.d.jours).sort();
 const MODELES = () => etat.d.modeles;
 const DESCR = {
-  BE8: ["nouveau modèle (30/11/2026)", "new model (30/11/2026)"],
-  BE7: ["modèle en service depuis le 30/11/2026", "live model since 30/11/2026"],
+  BE9: ["modèle en service depuis le 17/12/2026", "live model since 17/12/2026"],
+  BE8: ["modèle suivi depuis le 30/11/2026 (secours)", "tracked model since 30/11/2026 (backup)"],
+  BE7: ["modèle en service du 30/11 au 17/12/2026", "live model from 30/11 to 17/12/2026"],
   BE6: ["modèle en service du 29 au 30/11/2026", "live model from 29 to 30/11/2026"],
   BE5: ["modèle en service du 26 au 29/11/2026", "live model from 26 to 29/11/2026"],
   BE4: ["quatrième version", "fourth version"],
@@ -230,7 +231,7 @@ function afficherResultats() {
     vsE: moy(KN.map((j) => etat.d.jours[j].s.Naif.rmse)) / moy(KN.map((j) => etat.d.jours[j].s.Elia.rmse)) - 1 };
   const td = (x) => `<td class="nombre">${x}</td>`;
   $("r-table").innerHTML = `<thead><tr><th>${t("Prévision", "Forecast")}</th><th class="nombre">${t("Jours", "Days")}</th><th class="nombre">${t("Erreur moyenne (MW)", "Average error (MW)")}</th><th class="nombre">${t("Erreur en %", "Error in %")}</th><th class="nombre">${t("Contre Elia", "vs Elia")}</th><th class="nombre">${t("Contre le repère naïf", "vs naive")}</th><th class="nombre">${t("Fourchettes contre Elia", "Ranges vs Elia")}</th><th class="nombre">${t("Dans la fourchette", "Inside range")}</th><th class="nombre">${t("Jours gagnés contre Elia", "Days won vs Elia")}</th></tr></thead><tbody>`
-    + rangs.map((k) => { const r = resume(J, k); return `<tr class="cliquable ${k === m ? "choisi" : ""}" data-m="${k}" title="${t(...DESCR[k])}"><td><span class="pastille-m" style="color:var(--m-${k})"></span>${k}${k === "BE7" ? ` <small style="color:var(--muted)">${t("en service", "live")}</small>` : ""}</td>`
+    + rangs.map((k) => { const r = resume(J, k); return `<tr class="cliquable ${k === m ? "choisi" : ""}" data-m="${k}" title="${t(...DESCR[k])}"><td><span class="pastille-m" style="color:var(--m-${k})"></span>${k}${k === "BE9" ? ` <small style="color:var(--muted)">${t("en service", "live")}</small>` : ""}</td>`
       + td(r.n) + td(nb(r.rmse)) + td(pc(r.rmse / r.prod, 1)) + td(signe(r.rmse / r.e_rmse - 1)) + td(signe(r.m_rmse_n / r.n_rmse - 1)) + td(signe(r.wink / r.e_wink - 1)) + td(pc(r.couv)) + td(`${r.gagnes} / ${r.n}`) + `</tr>`; }).join("")
     + (!etat.vus.Elia ? "" : `<tr><td><span class="pastille-m" style="color:var(--s-elia)"></span>Elia <small style="color:var(--muted)">${t("veille 11 h", "11 am")}</small></td>` + td(RE.n) + td(nb(RE.rmse)) + td(pc(RE.rmse / RE.prod, 1)) + td("") + td(signe(RE.vsN)) + td("") + td(pc(RE.couv)) + td("") + `</tr>`)
     + (RN.n && etat.vus.Naif ? `<tr><td><span class="pastille-m" style="color:var(--s-naif)"></span>${t("Repère naïf", "Naive benchmark")} <small style="color:var(--muted)">${t("la veille", "day before")}</small></td>` + td(RN.n) + td(nb(RN.rmse)) + td(pc(RN.rmse / RN.prod, 1)) + td(signe(RN.vsE)) + td("") + td("") + td("–") + td("") + `</tr>` : "")
