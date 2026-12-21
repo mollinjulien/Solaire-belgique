@@ -12,7 +12,16 @@ if (["#prevision", "#resultats", "#apropos"].includes(location.hash)) location.r
 
 const nombre = (x, d = 0) => new Intl.NumberFormat(FR() ? "fr-FR" : "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d }).format(x).replace(/\u202f/g, "\u00a0");
 const jourLong = (iso) => new Intl.DateTimeFormat(FR() ? "fr-FR" : "en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(iso + "T12:00:00Z"));
-function heureDe(k) { const h = Math.floor(k / 4), m = (k % 4) * 15; return FR() ? `${h} h ${String(m).padStart(2, "0")}` : `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`; }
+/* heure de Berlin du quart d'heure k du jour j (jours de changement d'heure compris, comme heures() de de.js) */
+function heureDe(k, j) {
+  let h = Math.floor(k / 4), m = (k % 4) * 15;
+  if (j) {
+    const fmt = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    const d = new Date(j + "T00:00:00Z"), off = (fmt.format(d).slice(0, 2) === "02" ? 2 : 1) * 3600e3;
+    const [hh, mm] = fmt.format(new Date(d.getTime() - off + k * 900e3)).split(":").map(Number); h = hh; m = mm;
+  }
+  return FR() ? `${h} h ${String(m).padStart(2, "0")}` : `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
 function calculeA(s) {                       // "2026-12-06 14:01" -> "6 déc. à 14 h 01"
   if (!s) return "";
   const [d, h] = s.split(" "), date = new Intl.DateTimeFormat(FR() ? "fr-FR" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
@@ -79,7 +88,7 @@ function carteBe() {
     + `<div class="legende"><span style="--c: var(--be-trait)">${t("prévision", "forecast")}</span><span style="--c: var(--be-bande)">${t("fourchette 8 fois sur 10", "8-in-10 range")}</span></div>`;
   animer(fig);
   ch.innerHTML = `<div style="--c: var(--jaune)"><dt>${t("Énergie attendue", "Expected energy")}</dt><dd>${nombre(somme(q50) * 0.25 / 1000, 1)}<small>GWh</small></dd></div>`
-    + `<div style="--c: var(--ink)"><dt>${t("Pic", "Peak")}</dt><dd>${nombre(P.m)}<small>MW</small><span class="sous">${t("vers", "around")} ${heureDe(P.k)}</span></dd></div>`;
+    + `<div style="--c: var(--ink)"><dt>${t("Pic", "Peak")}</dt><dd>${nombre(P.m)}<small>MW</small><span class="sous">${t("vers", "around")} ${heureDe(P.k, k)}</span></dd></div>`;
   $("carte-be").setAttribute("aria-label", t(`Belgique, solaire : ${nombre(somme(q50) * 0.25 / 1000, 1)} GWh attendus le ${jourLong(k)}. Voir la prévision.`,
     `Belgium, solar: ${nombre(somme(q50) * 0.25 / 1000, 1)} GWh expected on ${jourLong(k)}. See the forecast.`));
 }
@@ -104,7 +113,7 @@ function carteDe(f) {
     + `<div class="legende"><span style="--c: ${z.c}">${t("prévision", "forecast")}</span><span style="--c: ${z.cb}">${t("fourchette 8 fois sur 10", "8-in-10 range")}</span></div>`;
   animer(fig);
   ch.innerHTML = `<div style="--c: ${z.c}"><dt>${t("Énergie attendue", "Expected energy")}</dt><dd>${nombre(g, g < 10 ? 1 : 0)}<small>GWh</small></dd></div>`
-    + `<div style="--c: var(--ink)"><dt>${t("Pic", "Peak")}</dt><dd>${nombre(P.m)}<small>MW</small><span class="sous">${t("vers", "around")} ${heureDe(P.k)}</span></dd></div>`;
+    + `<div style="--c: var(--ink)"><dt>${t("Pic", "Peak")}</dt><dd>${nombre(P.m)}<small>MW</small><span class="sous">${t("vers", "around")} ${heureDe(P.k, k)}</span></dd></div>`;
   $("carte-de-" + z.cle).setAttribute("aria-label", t(`${z.pays[0]} : ${nombre(g, g < 10 ? 1 : 0)} GWh attendus le ${jourLong(k)}. Voir la prévision.`,
     `${z.pays[1]}: ${nombre(g, g < 10 ? 1 : 0)} GWh expected on ${jourLong(k)}. See the forecast.`));
 }
