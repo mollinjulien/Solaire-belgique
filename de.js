@@ -22,6 +22,9 @@ const MODELES = () => F().modeles;
 const EOL = () => etat.filiere === "eolien";
 const DESCR_ = { principal: ["modèle principal", "main model"], obs: ["en observation", "under observation"] };
 const DESCR = new Proxy({}, { get: (_, k) => DESCR_[k === F().principal ? "principal" : "obs"] });
+// nom affiché : le modèle principal s'appelle « Notre prévision » (Julien, 22/12/2026) ; NOM en tête ou seul, DANS à l'intérieur d'une phrase
+const NOM = (k) => (k === F().principal ? t("Notre prévision", "Our forecast") : k);
+const DANS = (k) => (k === F().principal ? t("notre prévision", "our forecast") : k);
 const GES = () => t("Prévision de 50Hertz (veille, 18 h)", "50Hertz forecast (day before, 6 pm)");
 const OPN = () => t("Open-Predico (modèle public)", "Open-Predico (public model)");   // repère ajouté le 06/12/2026
 const QUOI = () => (EOL() ? t("production éolienne", "wind output") : t("production solaire", "solar output"));
@@ -105,9 +108,10 @@ function afficherPrevision() {
     : t(`Page mise à jour le ${court(maj[0])} à ${maj[1].replace(":", " h ")}`, `Page updated on ${court(maj[0])} at ${maj[1]}`);
   $("d-alerte").hidden = !tardif; $("d-alerte").textContent = tardif ? t("Prévision calculée après 15 h : elle n'est pas comptée dans les scores.", "Forecast computed after 3 pm: not counted in the scores.") : "";
   // choix du modèle
+  $("d-menu").hidden = MODELES().length < 2;                       // un seul modèle montré depuis le 22/12/2026
   $("d-modele").setAttribute("aria-label", t("Notre modèle", "Our model"));
-  $("d-menu-titre").innerHTML = `<span class="choix-titre">${t("Modèle", "Model")}</span><span class="puce-modele"><i style="color:var(--m-${m})"></i>${m}</span><span class="chevron" aria-hidden="true">▾</span>`;
-  $("d-modele").innerHTML = MODELES().map((k) => `<button type="button" class="be-choix" data-m="${k}" aria-pressed="${k === m}" ${X.m[k] ? "" : `disabled title="${t("pas de prévision pour ce jour", "no forecast for this day")}"`}><i style="color:var(--m-${k})"></i><b>${k}</b> <span class="be-descr">${t(...DESCR[k])}</span></button>`).join("");
+  $("d-menu-titre").innerHTML = `<span class="choix-titre">${t("Modèle", "Model")}</span><span class="puce-modele"><i style="color:var(--m-${m})"></i>${NOM(m)}</span><span class="chevron" aria-hidden="true">▾</span>`;
+  $("d-modele").innerHTML = MODELES().map((k) => `<button type="button" class="be-choix" data-m="${k}" aria-pressed="${k === m}" ${X.m[k] ? "" : `disabled title="${t("pas de prévision pour ce jour", "no forecast for this day")}"`}><i style="color:var(--m-${k})"></i><b>${NOM(k)}</b> <span class="be-descr">${t(...DESCR[k])}</span></button>`).join("");
   $("d-modele").querySelectorAll("button").forEach((bt) => bt.addEventListener("click", () => { etat.modele[etat.filiere] = bt.dataset.m; $("d-menu").open = false; afficherPrevision(); $("d-menu-titre").focus(); }));
   // courbes à cocher
   const aReel = X.reel.some((v) => v != null), aGes = X.e50.some((v) => v != null), aNaif = X.nv.every((v) => v != null), autres = MODELES().filter((k) => k !== m && X.m[k]);
@@ -119,7 +123,7 @@ function afficherPrevision() {
     ["op", `<i class="tirets" style="color:var(--s-op)"></i>${OPN()}`, aOP],
     ["naif", `<i style="color:var(--s-naif)"></i>${t("Repère naïf (la veille)", "Naive benchmark (day before)")}`, aNaif],
     ["autres", `${autres.map((k) => `<i style="color:var(--m-${k})"></i>`).join("")}${t("Notre autre modèle", "Our other model")}`, autres.length > 0],
-  ];
+  ].filter(([k]) => k !== "autres" || MODELES().length > 1);
   $("etiq-courbes").textContent = t("Afficher", "Show");
   $("d-cases").innerHTML = C.map(([k, l, ok]) => `<label class="be-case${ok ? "" : " inactif"}"><input type="checkbox" data-c="${k}" ${etat.cases[k] && ok ? "checked" : ""} ${ok ? "" : "disabled"}>${l}</label>`).join("");
   $("d-cases").querySelectorAll("input").forEach((i) => i.addEventListener("change", () => { etat.cases[i.dataset.c] = i.checked; ecrire("cases_de", JSON.stringify(etat.cases)); afficherPrevision(); }));
@@ -153,7 +157,7 @@ function afficherPrevision() {
       + `<div class="duo-valeurs"><div><div class="petit">${t("ÉNERGIE SUR LA JOURNÉE", "ENERGY OVER THE DAY")}</div><div class="valeur">${nb(energie(q), 1)} <small>GWh</small></div><div class="petit">${t("pic", "peak")} ${nb(q[ip])} MW ${t("à", "at")} ${Lj[ip]}</div></div>`
       + (k ? blocErreur(k) : "") + `</div></div>`;
   };
-  let tu = tuile("principal", t("Notre prévision", "Our forecast"), m, `var(--m-${m})`, P.q50, m);
+  let tu = tuile("principal", t("Notre prévision", "Our forecast"), m === F().principal ? t(...DESCR[m]) : m, `var(--m-${m})`, P.q50, m);
   if (aGes) tu += tuile("", "", GES(), "var(--s-ges)", X.e50, "Gestionnaire");
   if (aOP) tu += tuile("", "", OPN(), "var(--s-op)", X.op.q50, "OP");
   if (aNaif) tu += tuile("", "", t("Repère naïf : la veille", "Naive benchmark: day before"), "var(--s-naif)", X.nv, "Naif");
@@ -167,7 +171,7 @@ function afficherPrevision() {
     $("d-table").innerHTML = ""; $("d-table-note").textContent = t("La production réelle n'est pas encore connue : les scores seront calculés le lendemain.", "Actual output is not known yet: scores will be computed the next day.");
     return;
   }
-  const lignes = MODELES().filter((k) => s[k]).map((k) => [k, k, `var(--m-${k})`]);
+  const lignes = MODELES().filter((k) => s[k]).map((k) => [k, NOM(k), `var(--m-${k})`]);
   if (s.OP) lignes.push(["OP", OPN(), "var(--s-op)"]);
   if (s.Gestionnaire) lignes.push(["Gestionnaire", GES(), "var(--s-ges)"]);
   if (s.Naif) lignes.push(["Naif", t("Repère naïf (la veille)", "Naive (day before)"), "var(--s-naif)"]);
@@ -233,20 +237,20 @@ function afficherResultats() {
   const m = choix.includes(voulu) ? voulu : choix[0], R = resume(J, m);
   const rangs = vus.length ? vus : MODELES().some((k) => etat.vus[k]) ? [m] : [];
   $("r-chiffres").innerHTML =
-    `<div class="be-chiffre"><div class="petit">${t("Erreur moyenne de", "Average error of")} ${m}</div><div class="grand">${nb(R.rmse)} <small>MW</small></div><div class="sous">${t("soit", "i.e.")} ${pc(R.rmse / R.prod, 1)} ${t("de la production moyenne", "of average output")}</div></div>`
+    `<div class="be-chiffre"><div class="petit">${t("Erreur moyenne de", "Average error of")} ${DANS(m)}</div><div class="grand">${nb(R.rmse)} <small>MW</small></div><div class="sous">${t("soit", "i.e.")} ${pc(R.rmse / R.prod, 1)} ${t("de la production moyenne", "of average output")}</div></div>`
     + `<div class="be-chiffre"><div class="petit">${t("Par rapport à 50Hertz", "Compared with 50Hertz")}</div><div class="grand">${signe(R.rmse / R.e_rmse - 1)}</div><div class="sous">${t("d'erreur (50Hertz :", "error (50Hertz:")} ${nb(R.e_rmse)} MW)</div></div>`
     + (R.n_op ? `<div class="be-chiffre"><div class="petit">${t("Par rapport à Open-Predico", "Compared with Open-Predico")}</div><div class="grand">${signe(R.m_rmse_o / R.o_rmse - 1)}</div><div class="sous">${t("d'erreur (Open-Predico :", "error (Open-Predico:")} ${nb(R.o_rmse)} MW) ; ${t("meilleur", "better on")} ${R.gagnes_op} / ${R.n_op} ${t("jours", "days")}</div></div>` : "")
     + `<div class="be-chiffre"><div class="petit">${t("Par rapport au repère naïf", "Compared with the naive benchmark")}</div><div class="grand">${signe(R.m_rmse_n / R.n_rmse - 1)}</div><div class="sous">${t("d'erreur (repère naïf :", "error (naive:")} ${nb(R.n_rmse)} MW)</div></div>`
     + `<div class="be-chiffre"><div class="petit">${t("Dans la fourchette", "Inside the range")}</div><div class="grand">${pc(R.couv)}</div><div class="sous">${t("des quarts d'heure (objectif : 80 %)", "of quarter-hours (target: 80%)")}</div></div>`
-    + `<div class="be-chiffre"><div class="petit">${t("Jours où", "Days where")} ${m} ${t("bat 50Hertz", "beats 50Hertz")}</div><div class="grand">${R.gagnes} <small>/ ${R.n}</small></div><div class="sous">${pc(R.gagnes / R.n)} ${t("des jours", "of days")}</div></div>`;
-  $("r-comp-titre").textContent = t("Comparatif de nos modèles (cliquez sur une ligne pour le détail)", "Our models compared (click a row for details)");
-  $("etiq-modeles").textContent = t("Modèles affichés", "Models shown");
+    + `<div class="be-chiffre"><div class="petit">${t("Jours où", "Days where")} ${DANS(m)} ${t("bat 50Hertz", "beats 50Hertz")}</div><div class="grand">${R.gagnes} <small>/ ${R.n}</small></div><div class="sous">${pc(R.gagnes / R.n)} ${t("des jours", "of days")}</div></div>`;
+  $("r-comp-titre").textContent = MODELES().length > 1 ? t("Comparatif de nos modèles (cliquez sur une ligne pour le détail)", "Our models compared (click a row for details)") : t("Comparatif des prévisions", "Forecasts compared");
+  $("etiq-modeles").textContent = t("Prévisions affichées", "Forecasts shown");
   const noms = { OP: "Open-Predico", Gestionnaire: "50Hertz", Naif: t("Repère naïf", "Naive benchmark") };
   const tous = [...MODELES(), "OP", "Gestionnaire", "Naif"];
   const coches = tous.filter((k) => etat.vus[k] && (k in noms || dispo.includes(k)));
-  $("r-menu-titre").textContent = coches.map((k) => noms[k] || k).join(", ") || t("Aucun", "None");
+  $("r-menu-titre").textContent = coches.map((k) => noms[k] || NOM(k)).join(", ") || t("Aucun", "None");
   $("r-cases").innerHTML = tous.map((k) => { const ok = k in noms || dispo.includes(k);
-    return `<label class="be-case${ok ? "" : " inactif"}"${ok ? "" : ` title="${t("pas de prévision sur cette période", "no forecast for this period")}"`}><input type="checkbox" data-v="${k}" ${etat.vus[k] ? "checked" : ""} ${ok ? "" : "disabled"}><i style="color:var(--${k === "Gestionnaire" ? "s-ges" : k === "Naif" ? "s-naif" : k === "OP" ? "s-op" : "m-" + k})"></i>${noms[k] || k}</label>`; }).join("");
+    return `<label class="be-case${ok ? "" : " inactif"}"${ok ? "" : ` title="${t("pas de prévision sur cette période", "no forecast for this period")}"`}><input type="checkbox" data-v="${k}" ${etat.vus[k] ? "checked" : ""} ${ok ? "" : "disabled"}><i style="color:var(--${k === "Gestionnaire" ? "s-ges" : k === "Naif" ? "s-naif" : k === "OP" ? "s-op" : "m-" + k})"></i>${noms[k] || NOM(k)}</label>`; }).join("");
   $("r-cases").querySelectorAll("input").forEach((i) => i.addEventListener("change", () => {
     etat.vus[i.dataset.v] = i.checked; ecrire("vus_de2", JSON.stringify(etat.vus)); afficherResultats();
     const n = document.querySelector(`#r-cases [data-v="${i.dataset.v}"]`); if (n) n.focus();
@@ -263,7 +267,7 @@ function afficherResultats() {
     wink: moy(JO.map((j) => D[j].s.OP.wink)), couv: moy(JO.map((j) => D[j].s.OP.couv)), gagnes: JO.filter((j) => D[j].s.OP.rmse < D[j].s.Gestionnaire.rmse).length };
   const td = (x) => `<td class="nombre">${x}</td>`;
   $("r-table").innerHTML = `<thead><tr><th>${t("Prévision", "Forecast")}</th><th class="nombre">${t("Jours", "Days")}</th><th class="nombre">${t("Erreur moyenne (MW)", "Average error (MW)")}</th><th class="nombre">${t("Erreur en %", "Error in %")}</th><th class="nombre">${t("Contre 50Hertz", "vs 50Hertz")}</th><th class="nombre">${t("Contre Open-Predico", "vs Open-Predico")}</th><th class="nombre">${t("Contre le repère naïf", "vs naive")}</th><th class="nombre">${t("Note de la fourchette", "Range score")}</th><th class="nombre">${t("Dans la fourchette", "Inside range")}</th><th class="nombre">${t("Jours gagnés contre 50Hertz", "Days won vs 50Hertz")}</th></tr></thead><tbody>`
-    + rangs.map((k) => { const r = resume(J, k); return `<tr class="cliquable ${k === m ? "choisi" : ""}" data-m="${k}" title="${t(...DESCR[k])}"><td><span class="pastille-m" style="color:var(--m-${k})"></span>${k}${k === F().principal ? ` <small style="color:var(--muted)">${t("principal", "main")}</small>` : ""}</td>`
+    + rangs.map((k) => { const r = resume(J, k); return `<tr class="cliquable ${k === m ? "choisi" : ""}" data-m="${k}" title="${t(...DESCR[k])}"><td><span class="pastille-m" style="color:var(--m-${k})"></span>${NOM(k)}${k === F().principal ? ` <small style="color:var(--muted)">${t(...DESCR[k])}</small>` : ""}</td>`
       + td(r.n) + td(nb(r.rmse)) + td(pc(r.rmse / r.prod, 1)) + td(signe(r.rmse / r.e_rmse - 1)) + td(r.n_op ? signe(r.m_rmse_o / r.o_rmse - 1) : "–") + td(signe(r.m_rmse_n / r.n_rmse - 1)) + td(nb(r.wink)) + td(pc(r.couv)) + td(`${r.gagnes} / ${r.n}`) + `</tr>`; }).join("")
     + (RO.n && etat.vus.OP ? `<tr><td><span class="pastille-m" style="color:var(--s-op)"></span>Open-Predico <small style="color:var(--muted)">${t("modèle public", "public model")}</small></td>` + td(RO.n) + td(nb(RO.rmse)) + td(pc(RO.rmse / RO.prod, 1)) + td(signe(RO.vsE)) + td("") + td(signe(RO.vsN)) + td(nb(RO.wink)) + td(pc(RO.couv)) + td(`${RO.gagnes} / ${RO.n}`) + `</tr>` : "")
     + (!etat.vus.Gestionnaire ? "" : `<tr><td><span class="pastille-m" style="color:var(--s-ges)"></span>50Hertz <small style="color:var(--muted)">${t("veille 18 h", "6 pm")}</small></td>` + td(RE.n) + td(nb(RE.rmse)) + td(pc(RE.rmse / RE.prod, 1)) + td("") + td(RO.n ? signe(1 / (1 + RO.vsE) - 1) : "–") + td(signe(RE.vsN)) + td("–") + td("–") + td("") + `</tr>`)
@@ -275,7 +279,7 @@ function afficherResultats() {
   $("r-note").textContent = t(`${J.length} jours, du ${court(J[0])} au ${court(J[J.length - 1])} : ${nd} prévus en direct, les autres refaits sur le passé comme si on était la veille à 14 h. ${memes ? "Nos modèles, 50Hertz et le repère naïf sont jugés sur les mêmes jours." : "Certains modèles ne couvrent pas toute la période (colonne « Jours ») : chacun est comparé sur ses propres jours."} Open-Predico : modèle public et libre, recalculé chaque jour avec sa recette publiée. Repère naïf : on prévoit pour demain la production d'aujourd'hui (même quart d'heure) ; il sert à mesurer ce que les modèles apportent.`,
     `${J.length} days, ${court(J[0])} to ${court(J[J.length - 1])}: ${nd} forecast live, the others replayed as if it were 2 pm the day before. ${memes ? "Our models, 50Hertz and the naive benchmark are scored on the same days." : "Some models do not cover the whole period (Days column): each is scored on its own days."} Open-Predico: open public model, recomputed every day with its published recipe. Naive benchmark: tomorrow = today (same quarter-hour); it measures what the models add.`);
   // barres : écart d'erreur avec 50Hertz, modèle choisi
-  $("r-barres-titre").textContent = t(`Chaque jour : erreur de ${m} moins erreur de 50Hertz (MW)`, `Each day: ${m}'s error minus 50Hertz's (MW)`);
+  $("r-barres-titre").textContent = t(`Chaque jour : erreur de ${DANS(m)} moins erreur de 50Hertz (MW)`, `Each day: ${DANS(m)}'s error minus 50Hertz's (MW)`);
   $("r-barres-note").textContent = t("Sous zéro (vert), nous avons fait mieux que 50Hertz ce jour-là ; au-dessus (rouge), moins bien. Cliquez sur une barre pour ouvrir le jour.", "Below zero (green) we beat 50Hertz that day; above (red) we did worse. Click a bar to open the day.");
   if (etat.graphs["r-ecarts"]) etat.graphs["r-ecarts"].destroy();
   const K = R.jours, ec = K.map((j) => D[j].s[m].rmse - D[j].s.Gestionnaire.rmse);
@@ -283,13 +287,13 @@ function afficherResultats() {
     type: "bar", data: { labels: K.map(court), datasets: [{ data: ec, backgroundColor: ec.map((x) => (x < 0 ? css("--bon") : css("--mauvais"))), borderWidth: 0 }] },
     options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, tooltip: { callbacks: {
       title: (c) => dateLongue(K[c[0].dataIndex]),
-      label: (c) => { const s = D[K[c.dataIndex]].s; return [` ${m} : ${nb(s[m].rmse)} MW`, ` 50Hertz : ${nb(s.Gestionnaire.rmse)} MW`]; } } } },
+      label: (c) => { const s = D[K[c.dataIndex]].s; return [` ${NOM(m)} : ${nb(s[m].rmse)} MW`, ` 50Hertz : ${nb(s.Gestionnaire.rmse)} MW`]; } } } },
       onClick: (e, el) => { if (el.length) { etat.jour = K[el[0].index]; etat.modele[etat.filiere] = m; location.hash = "#prevision"; } },
       scales: { x: { grid: { display: false }, ticks: { color: css("--muted"), maxTicksLimit: 12 } },
         y: { grid: { color: css("--grid") }, ticks: { color: css("--muted"), callback: (v) => nb(v) } } } },
   });
   // par mois
-  $("r-mois-titre").textContent = t(`Par mois : ${m} contre 50Hertz`, `By month: ${m} vs 50Hertz`);
+  $("r-mois-titre").textContent = t(`Par mois : ${DANS(m)} contre 50Hertz`, `By month: ${DANS(m)} vs 50Hertz`);
   const M = {};
   joursPeriode("tout").filter((j) => D[j].s[m]).forEach((j) => { (M[j.slice(0, 7)] = M[j.slice(0, 7)] || []).push(j); });
   $("r-mois").innerHTML = `<thead><tr><th>${t("Mois", "Month")}</th><th class="nombre">${t("Jours", "Days")}</th><th class="nombre">${t("Notre erreur (MW)", "Our error (MW)")}</th><th class="nombre">${t("Erreur de 50Hertz (MW)", "50Hertz error (MW)")}</th><th class="nombre">${t("Contre 50Hertz", "vs 50Hertz")}</th><th class="nombre">${t("Contre Open-Predico", "vs Open-Predico")}</th><th class="nombre">${t("Contre le repère naïf", "vs naive")}</th><th class="nombre">${t("Dans la fourchette", "Inside range")}</th><th class="nombre">${t("Jours gagnés", "Days won")}</th></tr></thead><tbody>`
