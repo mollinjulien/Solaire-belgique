@@ -33,3 +33,21 @@ body.de.solaire .tuile.principal .duo-valeurs > div:first-child .valeur { color:
 body.de .filieres { margin: 14px 0 0; }
 body.de .filieres button { display: inline-flex; align-items: center; gap: 7px; }
 body.de .filieres svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* Cases de chiffres de la page Résultats (23/12/2026, Julien : « une seule ligne ») : toutes sur UNE ligne, quel que soit leur nombre.
+   Sous 760 px : 3 par ligne ; sous 480 px (téléphone) : 2 par ligne. Libellés, chiffres et légendes alignés d'une case à l'autre (subgrid). */
+body.de .be-chiffres { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 14px 0; }
+body.de .be-chiffre { grid-row: span 3; display: grid; grid-template-rows: subgrid; row-gap: 0; padding: 10px 12px; }
+body.de .be-chiffre .grand { margin-top: 0; font-size: 22px; line-height: 1.3; white-space: nowrap; }
+body.de .be-chiffre .sous { margin-top: 0; }
+body.de .be-chiffre:only-child { grid-row: auto; display: block; }
+@media (max-width: 760px) {
+  body.de .be-chiffres { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: row; }
+  body.de .be-chiffre { grid-column: span 2; }
+  body.de .be-chiffres:has(> :nth-child(5):last-child) > :nth-child(-n+2) { grid-column: span 3; }
+  body.de .be-chiffre:only-child { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  body.de .be-chiffre { grid-column: span 3; }
+  body.de .be-chiffres:has(> :nth-child(5):last-child) > :first-child { grid-column: 1 / -1; }
+}

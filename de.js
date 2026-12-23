@@ -236,13 +236,16 @@ function afficherResultats() {
   const voulu = etat.modeleR[etat.filiere] || F().principal;
   const m = choix.includes(voulu) ? voulu : choix[0], R = resume(J, m);
   const rangs = vus.length ? vus : MODELES().some((k) => etat.vus[k]) ? [m] : [];
+  // 6 cases courtes sur UNE ligne (de.css) ; le détail complet est dans l'infobulle (title)
+  const caseR = (titre, grand, sous, bulle) => `<div class="be-chiffre" title="${bulle}"><div class="petit">${titre}</div><div class="grand">${grand}</div><div class="sous">${sous}</div></div>`;
+  const contre = (qui, ecart, mw, plus = "") => caseR(t("Contre", "Versus") + " " + qui, signe(ecart), `${t("d'erreur", "error")} (${nb(mw)} MW)`, `${t("Notre erreur comparée à la sienne", "Our error compared with its own")} (${nb(mw)} MW)${plus}`);
   $("r-chiffres").innerHTML =
-    `<div class="be-chiffre"><div class="petit">${t("Erreur moyenne de", "Average error of")} ${DANS(m)}</div><div class="grand">${nb(R.rmse)} <small>MW</small></div><div class="sous">${t("soit", "i.e.")} ${pc(R.rmse / R.prod, 1)} ${t("de la production moyenne", "of average output")}</div></div>`
-    + `<div class="be-chiffre"><div class="petit">${t("Par rapport à 50Hertz", "Compared with 50Hertz")}</div><div class="grand">${signe(R.rmse / R.e_rmse - 1)}</div><div class="sous">${t("d'erreur (50Hertz :", "error (50Hertz:")} ${nb(R.e_rmse)} MW)</div></div>`
-    + (R.n_op ? `<div class="be-chiffre"><div class="petit">${t("Par rapport à Open-Predico", "Compared with Open-Predico")}</div><div class="grand">${signe(R.m_rmse_o / R.o_rmse - 1)}</div><div class="sous">${t("d'erreur (Open-Predico :", "error (Open-Predico:")} ${nb(R.o_rmse)} MW) ; ${t("meilleur", "better on")} ${R.gagnes_op} / ${R.n_op} ${t("jours", "days")}</div></div>` : "")
-    + `<div class="be-chiffre"><div class="petit">${t("Par rapport au repère naïf", "Compared with the naive benchmark")}</div><div class="grand">${signe(R.m_rmse_n / R.n_rmse - 1)}</div><div class="sous">${t("d'erreur (repère naïf :", "error (naive:")} ${nb(R.n_rmse)} MW)</div></div>`
-    + `<div class="be-chiffre"><div class="petit">${t("Dans la fourchette", "Inside the range")}</div><div class="grand">${pc(R.couv)}</div><div class="sous">${EOL() ? t("des quarts d'heure (objectif : 80 %)", "of quarter-hours (target: 80%)") : t("des quarts d'heure de jour (objectif : 80 %)", "of daylight quarter-hours (target: 80%)")}</div></div>`
-    + `<div class="be-chiffre"><div class="petit">${t("Jours où", "Days where")} ${DANS(m)} ${t("bat 50Hertz", "beats 50Hertz")}</div><div class="grand">${R.gagnes} <small>/ ${R.n}</small></div><div class="sous">${pc(R.gagnes / R.n)} ${t("des jours", "of days")}</div></div>`;
+    caseR(t("Erreur moyenne", "Average error"), `${nb(R.rmse)} <small>MW</small>`, `${pc(R.rmse / R.prod, 1)} ${t("de la production", "of output")}`, `${t("Erreur moyenne de", "Average error of")} ${DANS(m)}, ${t("en part de la production moyenne", "as a share of average output")} : ${pc(R.rmse / R.prod, 1)}`)
+    + contre("50Hertz", R.rmse / R.e_rmse - 1, R.e_rmse)
+    + caseR(t("Jours gagnés", "Days won"), `${R.gagnes} <small>/ ${R.n}</small>`, `${pc(R.gagnes / R.n)}, ${t("contre 50Hertz", "vs 50Hertz")}`, `${t("Jours où", "Days where")} ${DANS(m)} ${t("bat 50Hertz", "beats 50Hertz")}`)
+    + caseR(t("Dans la fourchette", "Inside the range"), pc(R.couv), EOL() ? t("objectif : 80 %", "target: 80%") : t("de jour, objectif : 80 %", "daylight, target: 80%"), EOL() ? t("Part des quarts d'heure où la production tombe dans la fourchette", "Share of quarter-hours with output inside the range") : t("Part des quarts d'heure de jour où la production tombe dans la fourchette", "Share of daylight quarter-hours with output inside the range"))
+    + (R.n_op ? contre("Open-Predico", R.m_rmse_o / R.o_rmse - 1, R.o_rmse, ` ; ${t("meilleur", "better on")} ${R.gagnes_op} / ${R.n_op} ${t("jours", "days")}`) : "")
+    + contre(t("repère naïf", "naive"), R.m_rmse_n / R.n_rmse - 1, R.n_rmse);
   $("r-comp-titre").textContent = MODELES().length > 1 ? t("Comparatif de nos modèles (cliquez sur une ligne pour le détail)", "Our models compared (click a row for details)") : t("Comparatif des prévisions", "Forecasts compared");
   $("etiq-modeles").textContent = t("Prévisions affichées", "Forecasts shown");
   const noms = { OP: "Open-Predico", Gestionnaire: "50Hertz", Naif: t("Repère naïf", "Naive benchmark") };
