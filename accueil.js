@@ -72,6 +72,22 @@ function cadre(n) {
 }
 function animer(fig) { fig.querySelectorAll(".trace").forEach((p) => { try { p.style.setProperty("--long", Math.ceil(p.getTotalLength())); } catch (e) { /* sans effet */ } }); }
 
+/* ------------------------------------------------------------ notre erreur face au gestionnaire du réseau
+   Mêmes règles que les pages Résultats (be.js, de.js) : moyenne des erreurs de chaque jour depuis janvier 2026, sur les jours où les deux prévisions existent ; un jour calculé trop tard n'est pas compté. */
+function contre(jours, p, ges, nom) {
+  const K = Object.keys(jours).sort().filter((k) => {
+    const j = jours[k], src = Object.values(j.m || {}).map((x) => x.src);
+    return k >= "2026-01-01" && j.s && j.s[p] && j.s[ges] && !(src.includes("tardif") && !src.includes("direct"));
+  });
+  if (!K.length) return { html: "", texte: "" };
+  const moy = (q) => K.reduce((s, k) => s + jours[k].s[q].rmse, 0) / K.length, nous = moy(p), eux = moy(ges), e = nous / eux - 1;
+  const pc = `${e < 0 ? "−" : "+"}${nombre(Math.abs(100 * e), 1)}${FR() ? "\u00a0%" : "%"}`;
+  const mois = new Intl.DateTimeFormat(FR() ? "fr-FR" : "en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(K[0] + "T12:00:00Z"));
+  return { texte: t(` Erreur face à ${nom} : ${pc}.`, ` Error versus ${nom}: ${pc}.`),
+    html: `<div class="contre" style="--c: var(--${e < 0 ? "bon" : "mauvais"})"><dt>${t("Notre erreur face à", "Our error versus")} ${nom}</dt><dd>${pc}<span class="sous">`
+      + t(`${nombre(nous)} MW contre ${nombre(eux)} depuis<br>${mois} (jours rejoués compris)`, `${nombre(nous)} MW against ${nombre(eux)} since<br>${mois} (replayed days included)`) + "</span></dd></div>" };
+}
+
 /* ------------------------------------------------------------ cartes */
 function carteBe() {
   const d = etat.be, fig = $("courbe-be"), ch = $("chiffres-be");
@@ -81,16 +97,16 @@ function carteBe() {
   const k = dernierJour(d.jours, cleP); if (!k) { etat.be = null; return carteBe(); }
   const j = d.jours[k], p = cleP(j), n = j.n || 96;
   const q10 = serie(j, "q10", p), q50 = serie(j, "q50", p), q90 = serie(j, "q90", p);
-  const ymax = Math.max(1, ...q90.filter((x) => x != null)) * 1.08, P = pic(q50);
+  const ymax = Math.max(1, ...q90.filter((x) => x != null)) * 1.08, P = pic(q50), C = contre(d.jours, d.principal || (d.modeles && d.modeles[0]), "Elia", "Elia");
   const titre = k === d.demain ? t("Demain", "Tomorrow") : t("Dernière prévision", "Latest forecast");
   fig.innerHTML = `<figcaption class="courbe-titre"><span>${titre} · ${jourLong(k)}</span><span class="direct">${t("calculée le", "made")} ${calculeA(j.calcule_le)}</span></figcaption>`
     + `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${cadre(n)}<path class="bande-be apparait" d="${bande(q10, q90, n, ymax)}"/><path class="ligne-be trace" d="${chemin(q50, n, ymax)}"/></svg>`
     + `<div class="legende"><span style="--c: var(--be-trait)">${t("prévision", "forecast")}</span><span style="--c: var(--be-bande)">${t("fourchette 8 fois sur 10", "8-in-10 range")}</span></div>`;
   animer(fig);
   ch.innerHTML = `<div style="--c: var(--jaune)"><dt>${t("Énergie attendue", "Expected energy")}</dt><dd>${nombre(somme(q50) * 0.25 / 1000, 1)}<small>GWh</small></dd></div>`
-    + `<div style="--c: var(--ink)"><dt>${t("Pic", "Peak")}</dt><dd>${nombre(P.m)}<small>MW</small><span class="sous">${t("vers", "around")} ${heureDe(P.k, k)}</span></dd></div>`;
-  $("carte-be").setAttribute("aria-label", t(`Belgique, solaire : ${nombre(somme(q50) * 0.25 / 1000, 1)} GWh attendus le ${jourLong(k)}. Voir la prévision.`,
-    `Belgium, solar: ${nombre(somme(q50) * 0.25 / 1000, 1)} GWh expected on ${jourLong(k)}. See the forecast.`));
+    + `<div style="--c: var(--ink)"><dt>${t("Pic", "Peak")}</dt><dd>${nombre(P.m)}<small>MW</small><span class="sous">${t("vers", "around")} ${heureDe(P.k, k)}</span></dd></div>` + C.html;
+  $("carte-be").setAttribute("aria-label", t(`Belgique, solaire : ${nombre(somme(q50) * 0.25 / 1000, 1)} GWh attendus le ${jourLong(k)}.${C.texte} Voir la prévision.`,
+    `Belgium, solar: ${nombre(somme(q50) * 0.25 / 1000, 1)} GWh expected on ${jourLong(k)}.${C.texte} See the forecast.`));
 }
 const DE = {                                // deux prévisions distinctes de la zone 50Hertz
   eolien: { cle: "eol", bande: "bande-vent", ligne: "ligne-vent", c: "var(--de-vent)", cb: "var(--de-vent-bande)",
@@ -106,16 +122,16 @@ function carteDe(f) {
   if (!k) { fig.innerHTML = `<div class="courbe-vide">${t("Prévision indisponible pour l'instant", "Forecast unavailable right now")}</div>`; ch.innerHTML = ""; return; }
   const j = F.jours[k], p = pF(j), n = j.n || 96;
   const q10 = serie(j, "q10", p), q50 = serie(j, "q50", p), q90 = serie(j, "q90", p);
-  const ymax = Math.max(1, ...q90.filter((x) => x != null)) * 1.08, P = pic(q50), g = somme(q50) * 0.25 / 1000;
+  const ymax = Math.max(1, ...q90.filter((x) => x != null)) * 1.08, P = pic(q50), g = somme(q50) * 0.25 / 1000, C = contre(F.jours, F.principal, "Gestionnaire", "50Hertz");
   const titre = k === d.demain ? t("Demain", "Tomorrow") : t("Dernière prévision", "Latest forecast");
   fig.innerHTML = `<figcaption class="courbe-titre"><span>${titre} · ${jourLong(k)}</span><span class="direct">${t("calculée le", "made")} ${calculeA(j.calcule_le)}</span></figcaption>`
     + `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${cadre(n)}<path class="${z.bande} apparait" d="${bande(q10, q90, n, ymax)}"/><path class="${z.ligne} trace" d="${chemin(q50, n, ymax)}"/></svg>`
     + `<div class="legende"><span style="--c: ${z.c}">${t("prévision", "forecast")}</span><span style="--c: ${z.cb}">${t("fourchette 8 fois sur 10", "8-in-10 range")}</span></div>`;
   animer(fig);
   ch.innerHTML = `<div style="--c: ${z.c}"><dt>${t("Énergie attendue", "Expected energy")}</dt><dd>${nombre(g, g < 10 ? 1 : 0)}<small>GWh</small></dd></div>`
-    + `<div style="--c: var(--ink)"><dt>${t("Pic", "Peak")}</dt><dd>${nombre(P.m)}<small>MW</small><span class="sous">${t("vers", "around")} ${heureDe(P.k, k)}</span></dd></div>`;
-  $("carte-de-" + z.cle).setAttribute("aria-label", t(`${z.pays[0]} : ${nombre(g, g < 10 ? 1 : 0)} GWh attendus le ${jourLong(k)}. Voir la prévision.`,
-    `${z.pays[1]}: ${nombre(g, g < 10 ? 1 : 0)} GWh expected on ${jourLong(k)}. See the forecast.`));
+    + `<div style="--c: var(--ink)"><dt>${t("Pic", "Peak")}</dt><dd>${nombre(P.m)}<small>MW</small><span class="sous">${t("vers", "around")} ${heureDe(P.k, k)}</span></dd></div>` + C.html;
+  $("carte-de-" + z.cle).setAttribute("aria-label", t(`${z.pays[0]} : ${nombre(g, g < 10 ? 1 : 0)} GWh attendus le ${jourLong(k)}.${C.texte} Voir la prévision.`,
+    `${z.pays[1]}: ${nombre(g, g < 10 ? 1 : 0)} GWh expected on ${jourLong(k)}.${C.texte} See the forecast.`));
 }
 
 /* ------------------------------------------------------------ réglages */

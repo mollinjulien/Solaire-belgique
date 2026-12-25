@@ -132,11 +132,16 @@ h1 em { font-style: normal; background: linear-gradient(transparent 62%, var(--b
 .courbe-vide { display: grid; place-items: center; min-height: 140px; color: var(--muted); font-size: 13px; text-align: center; }
 
 /* chiffres */
+:root { --bon: #1f7a4d; --mauvais: #c8282f; }
+:root[data-theme="dark"] { --bon: #5fcf98; --mauvais: #ff7b7b; }
 .chiffres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .chiffres div { padding-left: 12px; border-left: 3px solid var(--c, var(--border)); }
 .chiffres dt { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; }
 .chiffres dd { margin: 2px 0 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .chiffres dd small { margin-left: 4px; color: var(--ink-2); font-size: 13px; font-weight: 600; letter-spacing: 0; }
+.chiffres .contre { grid-column: 1 / -1; }      /* notre erreur face au gestionnaire : toute la largeur de la case */
+.chiffres .contre dd { display: flex; align-items: center; gap: 14px; color: var(--c); white-space: nowrap; }
+.chiffres .contre .sous { letter-spacing: 0; line-height: 1.4; white-space: normal; }
 .chiffres .sous { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
 
 .zone-cta { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; justify-self: start; margin-top: auto; padding: 11px 18px; border-radius: 999px;
