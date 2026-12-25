@@ -58,7 +58,7 @@ function graphique(id, labels, S) {
 /* ------------------------------------------------------------ tableau des valeurs (par heure ou par quart d'heure) */
 function afficherValeurs(X, m, aReel, aElia, autres) {
   const L = heures(X), parH = etat.pas !== "q", P = X.m[m];
-  $("d-grille").classList.toggle("sans-reel", !X.s);                                 // peu de tuiles à gauche : tableau sur toute la largeur
+  aReel = aReel && X.reel.filter((v) => v != null).length > X.reel.length / 2;         // journée à peine commencée : pas de colonnes vides
   $("v-titre").textContent = parH ? t("Les valeurs, heure par heure", "The figures, hour by hour") : t("Les valeurs, quart d'heure par quart d'heure", "The figures, by quarter-hour");
   $("v-pas").setAttribute("aria-label", t("Pas du tableau", "Table time step"));
   $("v-pas").innerHTML = [["h", t("Par heure", "Hourly")], ["q", t("Par quart d'heure", "Quarter-hourly")]].map(([k, n]) => `<button type="button" data-p="${k}" aria-pressed="${(k === "h") === parH}">${n}</button>`).join("");
@@ -162,18 +162,47 @@ function afficherPrevision() {
     if (k !== "Naif" && s.Naif) d.push(`<span>${t("contre le repère naïf :", "vs naive benchmark:")} ${signe(ecart(k, "Naif"))}</span>`);
     return `<div class="bloc-erreur">${titre}<div class="valeur erreur">${nb(s[k].rmse)} <small>MW</small></div><div class="err-detail">${d.join("")}</div></div>`;
   };
+  // Elia tant qu'il n'y a pas de note : écart avec notre prévision
+  const blocContre = (q) => {
+    const e = energie(q), n = energie(P.q50), d = e - n, pr = n > 0.05 ? Math.abs(d) / n : null, ip = pic(P.q50);
+    const mot = d < 0 ? t("de moins que", "less than") : t("de plus que", "more than");
+    return `<div class="bloc-erreur"><div class="petit">${t("Par rapport à", "Compared with")} ${m}</div><div class="valeur erreur">${d > 0 ? "+" : ""}${nb(d, 1)} <small>GWh</small></div><div class="err-detail">`
+      + (pr != null ? `<span>${t("soit", "i.e.")} ${pc(pr)} ${mot} ${m}</span>` : "")
+      + (q === X.e50 && X.e10[ip] != null ? `<span>${t("sa fourchette au pic :", "its range at peak:")} <span style="white-space:nowrap">${nb(X.e10[ip])} – ${nb(X.e90[ip])} MW</span></span>` : "") + `</div></div>`;
+  };
+  // fourchette au pic : une barre avec toutes les prévisions placées dessus
+  const blocPic = () => {
+    const ip = pic(P.q50), bas = P.q10[ip], haut = P.q90[ip];
+    const V = [m, ...autres].map((k) => [k, X.m[k].q50[ip], `var(--m-${k})`]);
+    if (aElia && X.e50[ip] != null) V.push(["Elia", X.e50[ip], "var(--s-elia)"]);
+    const max = Math.max(haut, ...V.map((v) => v[1]), 1) * 1.05, x = (v) => (100 * v / max).toFixed(1) + "%";
+    const place = (v) => (v < bas ? t("sous la fourchette", "below range") : v > haut ? t("au-dessus", "above range") : "");
+    return `<div class="tuile fourchette-pic"><div class="libelle">${t("Fourchette au moment du pic", "Range at peak time")} (${L[ip]})</div><div class="valeur">${nb(bas)} – ${nb(haut)} <small>MW</small></div>`
+      + `<div class="jauge" aria-hidden="true"><span class="jauge-bande" style="left:${x(bas)};width:${x(haut - bas)}"></span>${V.slice().reverse().map(([, v, c]) => `<i style="left:${x(v)};background:${c}"></i>`).join("")}</div>`
+      + `<div class="jauge-echelle" aria-hidden="true"><span>0</span><span>${nb(max)} MW</span></div>`
+      + `<ul class="jauge-liste">${V.map(([k, v, c]) => `<li><span class="pastille-m" style="color:${c}"></span>${k}${place(v) ? ` <small>${place(v)}</small>` : ""}<b>${nb(v)} MW</b></li>`).join("")}</ul>`
+      + `<div class="detail">${t("La production devrait tomber dans cette fourchette 8 fois sur 10.", "Output should fall in this range 8 times out of 10.")}</div></div>`;
+  };
+  // dernier jour mesuré : ce qui a été produit et l'erreur de chacun
+  const blocDernier = () => {
+    const jd = jours().filter((k) => k < j && etat.d.jours[k].s).pop(); if (!jd) return "";
+    const Y = etat.d.jours[jd], R = [...MODELES().map((k) => [k, `var(--m-${k})`]), ["Elia", "var(--s-elia)"]].filter(([k]) => Y.s[k]);
+    return `<div class="tuile modele"><div class="libelle"><span class="pastille" style="color:var(--s-reel)"></span>${t("Dernier jour mesuré", "Last measured day")} : ${court(jd)}</div>`
+      + `<div class="duo-valeurs"><div><div class="petit">${t("PRODUCTION RÉELLE", "ACTUAL OUTPUT")}</div><div class="valeur">${nb(Y.r_gwh, 1)} <small>GWh</small></div></div>`
+      + `<div class="bloc-erreur"><div class="petit">${t("Erreur moyenne ce jour-là", "Average error that day")}</div><ul class="jauge-liste">${R.map(([k, c]) => `<li><span class="pastille-m" style="color:${c}"></span>${k}<b>${nb(Y.s[k].rmse)} MW</b></li>`).join("")}</ul></div></div></div>`;
+  };
   const tuile = (cls, titre, nom, coul, q, k) => {
     const ip = pic(q);
     return `<div class="tuile modele ${cls}">${titre ? `<h3 class="titre-prevision">${titre}</h3>` : ""}<div class="libelle"><span class="pastille" style="color:${coul}"></span>${nom}</div>`
       + `<div class="duo-valeurs"><div><div class="petit">${t("ÉNERGIE SUR LA JOURNÉE", "ENERGY OVER THE DAY")}</div><div class="valeur">${nb(energie(q), 1)} <small>GWh</small></div><div class="petit">${t("pic", "peak")} ${nb(q[ip])} MW ${t("à", "at")} ${L[ip]}</div></div>`
-      + (k ? blocErreur(k) : "") + `</div></div>`;
+      + (k === "contre" ? blocContre(q) : k ? blocErreur(k) : "") + `</div></div>`;
   };
   let tu = tuile("principal", t("Notre prévision", "Our forecast"), m, `var(--m-${m})`, P.q50, m);
-  if (aElia) tu += tuile("", "", eliaNom, "var(--s-elia)", X.e50, X.elia_src === "11h" ? "Elia" : null);
-  if (X.nv) tu += tuile("", "", t("Repère naïf : la veille", "Naive benchmark: day before"), "var(--s-naif)", X.nv, "Naif");
+  if (aElia) tu += tuile("", "", eliaNom, "var(--s-elia)", X.e50, X.elia_src === "11h" && s.Elia ? "Elia" : "contre");
+  if (X.nv) tu += tuile("", "", t("Repère naïf : la veille", "Naive benchmark: day before"), "var(--s-naif)", X.nv, s.Naif ? "Naif" : "contre");
   if (aReel && X.s) tu += tuile("", "", t("Production réelle", "Actual output"), "var(--s-reel)", X.reel, null);
-  if (!X.s) tu += `<div class="tuile"><div class="libelle">${t("Fourchette au moment du pic", "Range at peak time")}</div><div class="valeur">${nb(P.q10[pic(P.q50)])} – ${nb(P.q90[pic(P.q50)])} <small>MW</small></div>`
-    + `<div class="detail">${t("La production devrait tomber dans cette fourchette 8 fois sur 10.", "Output should fall in this range 8 times out of 10.")}</div></div>`;
+  if (!X.s && !X.nv) tu += blocDernier();
+  if (!X.s) tu += blocPic();
   $("d-tuiles").innerHTML = tu;
   // tableau du jour : tous nos modèles, Elia et le repère naïf
   $("d-table-titre").textContent = t("Comparatif des erreurs du jour", "Error comparison for the day");

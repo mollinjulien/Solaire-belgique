@@ -101,7 +101,8 @@
 /* page Prévision : le tableau des valeurs remplit la place sous le graphique (25/12/2026) ; page belge seulement */
 .be-grille.avec-valeurs { grid-template-rows: auto 1fr; margin-bottom: 22px; }
 .be-grille.avec-valeurs > .carte { grid-column: 2; margin: 0; min-width: 0; }
-.be-grille.avec-valeurs > .be-tuiles { grid-column: 1; grid-row: 1 / span 2; margin: 0; }
+.be-grille.avec-valeurs > .be-tuiles { grid-column: 1; grid-row: 1 / span 2; margin: 0; align-self: stretch; }
+@media (min-width: 981px) { .be-grille.avec-valeurs > .be-tuiles .tuile:last-child { flex: 1 0 auto; } }
 .be-grille.avec-valeurs > .carte-valeurs { align-self: stretch; display: flex; flex-direction: column; }
 .valeurs-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
 .valeurs-tete .petit-titre { margin: 0; }
@@ -115,12 +116,20 @@
 .carte-valeurs .table-donnees tbody tr:nth-child(even) td:first-child { background: color-mix(in srgb, var(--wash) 45%, var(--surface)); }
 .carte-valeurs .table-donnees thead th:first-child { z-index: 2; }
 .carte-valeurs .table-donnees thead th:first-child, .carte-valeurs .table-donnees tfoot td:first-child { background: var(--wash); }
-.be-grille.sans-reel > .be-tuiles { grid-row: 1; align-self: stretch; }
-.be-grille.sans-reel > .be-tuiles .tuile:last-child { flex: 1; }
-.be-grille.sans-reel > .carte-valeurs { grid-column: 1 / -1; }
-.be-grille.sans-reel .cadre-table { flex: none; max-height: 520px; }
+.fourchette-pic { display: flex; flex-direction: column; }
+.fourchette-pic .detail { margin-top: auto; padding-top: 10px; }
+.jauge { position: relative; height: 22px; margin-top: 14px; border-radius: 5px; background: var(--wash); border: 1px solid var(--border); }
+.jauge-bande { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--bande-nous); }
+.jauge i { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; border-radius: 2px; }
+.jauge-echelle { display: flex; justify-content: space-between; margin-top: 5px; color: var(--muted); font-size: 9px; }
+.jauge-liste { margin: 10px 0 0; padding: 0; list-style: none; font-size: 11px; color: var(--ink-2); }
+.jauge-liste li { display: flex; align-items: center; padding: 5px 0; border-top: 1px solid var(--grid); }
+.jauge-liste li:first-child { border-top: 0; }
+.jauge-liste small { margin-left: 6px; color: var(--muted); font-size: 9px; }
+.jauge-liste b { margin-left: auto; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (max-width: 980px) {
   .be-grille.avec-valeurs { grid-template-rows: none; }
   .be-grille.avec-valeurs > .carte, .be-grille.avec-valeurs > .be-tuiles { grid-column: 1; grid-row: auto; }
+  .be-grille.avec-valeurs > .be-tuiles .tuile:last-child { grid-column: 1 / -1; }
   .carte-valeurs .cadre-table { flex: none; min-height: 0; max-height: 460px; }
 }
