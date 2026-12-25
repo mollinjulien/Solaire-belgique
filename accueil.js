@@ -85,7 +85,7 @@ function contre(jours, p, ges, nom) {
   const mois = new Intl.DateTimeFormat(FR() ? "fr-FR" : "en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(K[0] + "T12:00:00Z"));
   return { texte: t(` Erreur face à ${nom} : ${pc}.`, ` Error versus ${nom}: ${pc}.`),
     html: `<div class="contre" style="--c: var(--${e < 0 ? "bon" : "mauvais"})"><dt>${t("Notre erreur face à", "Our error versus")} ${nom}</dt><dd>${pc}<span class="sous">`
-      + t(`${nombre(nous)} MW contre ${nombre(eux)} depuis<br>${mois} (jours rejoués compris)`, `${nombre(nous)} MW against ${nombre(eux)} since<br>${mois} (replayed days included)`) + "</span></dd></div>" };
+      + t(`${nombre(nous)} MW contre ${nombre(eux)}<br>depuis ${mois}`, `${nombre(nous)} MW against ${nombre(eux)}<br>since ${mois}`) + "</span></dd></div>" };
 }
 
 /* ------------------------------------------------------------ cartes */
