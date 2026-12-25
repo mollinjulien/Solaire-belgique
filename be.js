@@ -104,20 +104,12 @@ function afficherPrevision() {
   $("j-demain").textContent = t("Revenir à demain", "Back to tomorrow");
   $("j-prec").disabled = j === J[0]; $("j-suiv").disabled = j === J[J.length - 1];
   $("j-demain").hidden = j === etat.d.demain;
-  const direct = P.src === "direct";
-  const tardif = P.src === "tardif";
-  $("j-badge").textContent = direct ? t("Prévu en direct", "Live forecast") : tardif ? t("Calculé après 10 h", "Computed after 10 am") : "";
-  $("j-badge").hidden = !direct && !tardif;
   $("d-titre").textContent = (j === etat.d.demain ? t("Demain : production solaire du ", "Tomorrow: solar output on ") : t("Production solaire du ", "Solar output on ")) + dateLongue(j);
-  const maj = etat.d.maj.split(" "), le = P.le || X.calcule_le;                       // heure de calcul du modèle montré
-  $("maj").textContent = le && (direct || tardif)
-    ? t(`Prévision calculée le ${court(le.slice(0, 10))} à ${le.slice(11).replace(":", " h ")}, ${tardif ? "après" : "avant"} l'heure limite de 10 h`, `Forecast computed on ${court(le.slice(0, 10))} at ${le.slice(11)}, ${tardif ? "after" : "before"} the 10 am deadline`)
-    : t(`Site mis à jour le ${court(maj[0])} à ${maj[1].replace(":", " h ")}`, `Site updated on ${court(maj[0])} at ${maj[1]}`);
-  const al = [];
-  if (tardif) al.push(t("Prévision calculée après 10 h : elle n'est pas comptée dans les scores.", "Forecast computed after 10 am: not counted in the scores."));
-  if ((direct || tardif) && X.secours && m === X.principal) al.push(t(`${m} n'a pas pu être calculé pour ce jour : c'est la prévision de secours qui est montrée.`, `${m} could not be computed for this day: the backup forecast is shown.`));
-  if (m !== "BE9") al.push(t(`${m} est en observation : la prévision officielle du site est BE9.`, `${m} is under observation: the site's official forecast is BE9.`));
-  $("d-alerte").hidden = !al.length; $("d-alerte").textContent = al.join(" ");
+  const maj = etat.d.maj.split(" ");
+  $("maj").textContent = t(`Site mis à jour le ${court(maj[0])} à ${maj[1].replace(":", " h ")}`, `Site updated on ${court(maj[0])} at ${maj[1]}`);
+  // un seul message possible : le modèle principal a manqué et une autre prévision est montrée à sa place
+  $("d-alerte").hidden = !(X.secours && m === X.principal && ["direct", "tardif"].includes(P.src));
+  $("d-alerte").textContent = $("d-alerte").hidden ? "" : t(`${m} n'a pas pu être calculé pour ce jour : c'est la prévision de secours qui est montrée.`, `${m} could not be computed for this day: the backup forecast is shown.`);
   // choix du modèle
   $("d-modele").setAttribute("aria-label", t("Notre modèle", "Our model"));
   $("d-modele").innerHTML = MODELES().map((k) => `<button type="button" data-m="${k}" aria-pressed="${k === m}" style="--c:var(--m-${k})" ${X.m[k] ? "" : `disabled title="${t("pas de prévision pour ce jour", "no forecast for this day")}"`}><b>${k}</b><span>${t(...DESCR[k])}</span></button>`).join("");
@@ -148,7 +140,7 @@ function afficherPrevision() {
   const energie = (q) => q.reduce((a, v) => a + (v || 0), 0) / 4000;
   const blocErreur = (k) => {
     const titre = `<div class="petit">${t("Erreur moyenne", "Average error")} <span class="err-pas">${t("au quart d'heure", "per quarter-hour")}</span></div>`;
-    if (X.m[k] && X.m[k].src === "tardif") return `<div class="bloc-erreur">${titre}<div class="err-attente">${t("Non notée : calculée après 10 h.", "Not scored: computed after 10 am.")}</div></div>`;
+    if (X.m[k] && X.m[k].src === "tardif") return `<div class="bloc-erreur">${titre}<div class="err-attente">${t("Pas de note pour ce jour.", "No score for this day.")}</div></div>`;
     if (!s[k]) return `<div class="bloc-erreur">${titre}<div class="err-attente">${t("Calculée dès que la production réelle est connue (le lendemain).", "Computed once actual output is known (the day after).")}</div></div>`;
     const d = [`<span>${t("soit", "i.e.")} ${pc(pct(k), 1)} ${t("de la production moyenne", "of average output")}</span>`];
     if (k !== "Elia" && s.Elia) d.push(`<span>${t("contre Elia :", "vs Elia:")} ${signe(ecart(k, "Elia"))}</span>`);
@@ -207,7 +199,7 @@ function afficherPrevision() {
   if (s.Elia) lignes.push(["Elia", t("Elia (veille, 11 h)", "Elia (day before, 11 am)"), "var(--s-elia)"]);
   if (s.Naif) lignes.push(["Naif", t("Repère naïf (la veille)", "Naive (day before)"), "var(--s-naif)"]);
   $("d-table").innerHTML = `<thead><tr><th></th><th class="nombre">${t("Erreur moyenne (MW)", "Average error (MW)")}</th><th class="nombre">${t("Erreur en %", "Error in %")}</th><th class="nombre">${t("Contre Elia", "vs Elia")}</th><th class="nombre">${t("Contre le repère naïf", "vs naive")}</th><th class="nombre">${t("Note de la fourchette", "Range score")}</th><th class="nombre">${t("Dans la fourchette", "Inside range")}</th><th class="nombre">${t("Énergie (GWh)", "Energy (GWh)")}</th></tr></thead><tbody>`
-    + lignes.map(([k, n, c]) => { const v = s[k]; return `<tr class="${k === m ? "choisi" : ""}"><td><span class="pastille-m" style="color:${c}"></span>${n}${X.m[k] && X.m[k].src === "direct" ? ` <small style="color:var(--muted)">${t("direct", "live")}</small>` : ""}</td><td class="nombre">${nb(v.rmse)}</td><td class="nombre">${pc(pct(k), 1)}</td><td class="nombre">${k !== "Elia" && s.Elia ? signe(ecart(k, "Elia")) : ""}</td><td class="nombre">${k !== "Naif" && s.Naif ? signe(ecart(k, "Naif")) : ""}</td><td class="nombre">${v.wink != null ? nb(v.wink) : "–"}</td><td class="nombre">${v.couv != null ? pc(v.couv) : "–"}</td><td class="nombre">${nb(v.gwh, 1)}</td></tr>`; }).join("")
+    + lignes.map(([k, n, c]) => { const v = s[k]; return `<tr class="${k === m ? "choisi" : ""}"><td><span class="pastille-m" style="color:${c}"></span>${n}</td><td class="nombre">${nb(v.rmse)}</td><td class="nombre">${pc(pct(k), 1)}</td><td class="nombre">${k !== "Elia" && s.Elia ? signe(ecart(k, "Elia")) : ""}</td><td class="nombre">${k !== "Naif" && s.Naif ? signe(ecart(k, "Naif")) : ""}</td><td class="nombre">${v.wink != null ? nb(v.wink) : "–"}</td><td class="nombre">${v.couv != null ? pc(v.couv) : "–"}</td><td class="nombre">${nb(v.gwh, 1)}</td></tr>`; }).join("")
     + `<tr><td><span class="pastille-m" style="color:var(--s-reel)"></span>${t("Production réelle", "Actual output")}</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="nombre">${nb(X.r_gwh, 1)}</td></tr></tbody>`;
   $("d-table-note").textContent = t("Erreur moyenne : écart typique entre la prévision et la production réelle (RMSE). Erreur en % : rapportée à la production moyenne entre le lever et le coucher du soleil. « Contre » : en vert quand l'erreur est plus petite. Repère naïf : on prévoit pour demain la production d'aujourd'hui, quart d'heure par quart d'heure (il est un peu avantagé : aujourd'hui n'est pas fini à 10 h). Il n'a pas de fourchette.",
     "Average error: typical gap between forecast and actual output (RMSE). Error in %: relative to average output between sunrise and sunset. “vs”: green when the error is smaller. Naive benchmark: tomorrow = today, quarter-hour by quarter-hour (slightly favoured: today is not over at 10 am). It has no range.");
