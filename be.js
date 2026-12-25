@@ -58,7 +58,6 @@ function graphique(id, labels, S) {
 /* ------------------------------------------------------------ tableau des valeurs (par heure ou par quart d'heure) */
 function afficherValeurs(X, m, aReel, aElia, autres) {
   const L = heures(X), parH = etat.pas !== "q", P = X.m[m];
-  aReel = aReel && X.reel.filter((v) => v != null).length > X.reel.length / 2;         // journée à peine commencée : pas de colonnes vides
   $("v-titre").textContent = parH ? t("Les valeurs, heure par heure", "The figures, hour by hour") : t("Les valeurs, quart d'heure par quart d'heure", "The figures, by quarter-hour");
   $("v-pas").setAttribute("aria-label", t("Pas du tableau", "Table time step"));
   $("v-pas").innerHTML = [["h", t("Par heure", "Hourly")], ["q", t("Par quart d'heure", "Quarter-hourly")]].map(([k, n]) => `<button type="button" data-p="${k}" aria-pressed="${(k === "h") === parH}">${n}</button>`).join("");
@@ -121,28 +120,22 @@ function afficherPrevision() {
   $("d-alerte").hidden = !al.length; $("d-alerte").textContent = al.join(" ");
   // choix du modèle
   $("d-modele").setAttribute("aria-label", t("Notre modèle", "Our model"));
-  $("d-menu-titre").innerHTML = `<span class="choix-titre">${t("Modèle", "Model")}</span><span class="puce-modele"><i style="color:var(--m-${m})"></i>${m}</span><span class="chevron" aria-hidden="true">▾</span>`;
-  $("d-modele").innerHTML = MODELES().map((k) => `<button type="button" class="be-choix" data-m="${k}" aria-pressed="${k === m}" ${X.m[k] ? "" : `disabled title="${t("pas de prévision pour ce jour", "no forecast for this day")}"`}><i style="color:var(--m-${k})"></i><b>${k}</b> <span class="be-descr">${t(...DESCR[k])}</span></button>`).join("");
-  $("d-modele").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { etat.modele = b.dataset.m; $("d-menu").open = false; afficherPrevision(); $("d-menu-titre").focus(); }));
-  // courbes à cocher
-  const aReel = X.reel.some((v) => v != null), aElia = X.e50.some((v) => v != null), autres = MODELES().filter((k) => k !== m && X.m[k]);
+  $("d-modele").innerHTML = MODELES().map((k) => `<button type="button" data-m="${k}" aria-pressed="${k === m}" style="--c:var(--m-${k})" ${X.m[k] ? "" : `disabled title="${t("pas de prévision pour ce jour", "no forecast for this day")}"`}><b>${k}</b><span>${t(...DESCR[k])}</span></button>`).join("");
+  $("d-modele").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { etat.modele = b.dataset.m; afficherPrevision(); $("d-modele").querySelector(`[data-m="${b.dataset.m}"]`).focus(); }));
+  // production réelle montrée seulement si plus de la moitié de la journée est connue
+  // légende des courbes, et deux interrupteurs seulement : notre fourchette et celle d'Elia
+  const aReel = X.reel.filter((v) => v != null).length > X.reel.length / 2, aElia = X.e50.some((v) => v != null), autres = MODELES().filter((k) => k !== m && X.m[k]);
   const eliaNom = X.elia_src === "matin" ? t("Prévision d'Elia (matin)", "Elia's forecast (morning)") : X.elia_src && X.elia_src !== "11h" ? t(`Prévision d'Elia (veille, ${X.elia_src.replace(":", " h ")})`, `Elia's forecast (day before, ${X.elia_src})`) : t("Prévision d'Elia (veille, 11 h)", "Elia's forecast (day before, 11 am)");
-  const C = [
-    ["fourchette", `<i class="bande" style="background:var(--bande-nous)"></i>${t("Notre fourchette", "Our range")}`, true],
-    ["reel", `<i style="color:var(--s-reel)"></i>${t("Production réelle", "Actual output")}`, aReel],
-    ["elia", `<i class="tirets" style="color:var(--s-elia)"></i>${eliaNom}`, aElia],
-    ["elia_f", `<i class="bande" style="background:var(--bande-elia)"></i>${t("Fourchette d'Elia", "Elia's range")}`, aElia],
-    ["naif", `<i style="color:var(--s-naif)"></i>${t("Repère naïf (la veille)", "Naive benchmark (day before)")}`, !!X.nv],
-    ["autres", `${autres.map((k) => `<i style="color:var(--m-${k})"></i>`).join("")}${autres.length ? autres.map((k) => t(`Notre prévision ${k}`, `Our ${k} forecast`)).join(", ") : t("Notre autre modèle", "Our other model")}`, autres.length > 0],
-  ];
-  $("etiq-courbes").textContent = t("Afficher", "Show");
-  $("d-cases").innerHTML = C.map(([k, l, ok]) => `<label class="be-case${ok ? "" : " inactif"}"><input type="checkbox" data-c="${k}" ${etat.cases[k] && ok ? "checked" : ""} ${ok ? "" : "disabled"}>${l}</label>`).join("");
-  $("d-cases").querySelectorAll("input").forEach((i) => i.addEventListener("change", () => { etat.cases[i.dataset.c] = i.checked; ecrire("cases_be", JSON.stringify(etat.cases)); afficherPrevision(); }));
-  const c = etat.cases;
+  const T = [[m, `var(--m-${m})`, ""]];
+  if (aReel) T.push([t("Production réelle", "Actual output"), "var(--s-reel)", ""]);
+  if (aElia) T.push([eliaNom, "var(--s-elia)", "tirets"]);
+  $("d-legende").innerHTML = T.map(([n, coul, cls]) => `<span><i class="${cls}" style="color:${coul}"></i>${n}</span>`).join("");
+  const c = etat.cases, I = [["fourchette", t(`Fourchette ${m}`, `${m} range`), "var(--bande-nous)"]];
+  if (aElia && X.e10.some((v) => v != null)) I.push(["elia_f", t("Fourchette d'Elia", "Elia's range"), "var(--bande-elia)"]);
+  $("d-cases").innerHTML = I.map(([k, n, coul]) => `<button type="button" role="switch" data-c="${k}" aria-checked="${!!c[k]}"><i style="background:${coul}"></i>${n}<span class="bascule" aria-hidden="true"></span></button>`).join("");
+  $("d-cases").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.c; c[k] = !c[k]; ecrire("cases_be", JSON.stringify(c)); afficherPrevision(); $("d-cases").querySelector(`[data-c="${k}"]`).focus(); }));
   graphique("d-graph", heures(X), {
-    nous: [m, P.q50], nousF: c.fourchette ? [P.q10, P.q90] : null,
-    reel: c.reel && aReel ? X.reel : null, elia: c.elia && aElia ? X.e50 : null, eliaF: c.elia_f && aElia ? [X.e10, X.e90] : null,
-    autres: c.autres ? autres.map((k) => [k, X.m[k].q50]) : [], naif: c.naif && X.nv ? X.nv : null,
+    nous: [m, P.q50], nousF: c.fourchette ? [P.q10, P.q90] : null, reel: aReel ? X.reel : null, elia: aElia ? X.e50 : null, eliaF: c.elia_f && aElia ? [X.e10, X.e90] : null,
   });
   $("d-note").textContent = t("Heures de Bruxelles, au quart d'heure. La fourchette contient la production 8 fois sur 10. Utilisez ‹ ›, les flèches du clavier ou le calendrier pour remonter les jours.",
     "Brussels time, quarter-hourly. The range should contain actual output 8 times out of 10. Use ‹ ›, the arrow keys or the calendar to browse past days.");
@@ -372,7 +365,7 @@ function demarrer() {
   $("j-date").addEventListener("change", (e) => { if (etat.d.jours[e.target.value]) { etat.jour = e.target.value; afficherPrevision(); } });
   const pas = (k) => { const J = jours(), i = J.indexOf(etat.jour) + k; if (J[i]) { etat.jour = J[i]; afficherPrevision(); } };
   [["r-du", "du"], ["r-au", "au"]].forEach(([id, k]) => $(id).addEventListener("change", (e) => { etat[k] = e.target.value; afficherResultats(); }));
-  ["r", "d"].forEach((x) => {
+  ["r"].forEach((x) => {
     document.addEventListener("click", (e) => { if (!e.composedPath().includes($(x + "-menu"))) $(x + "-menu").open = false; });
     $(x + "-menu").addEventListener("keydown", (e) => { if (e.key === "Escape") { $(x + "-menu").open = false; $(x + "-menu-titre").focus(); } });
   });

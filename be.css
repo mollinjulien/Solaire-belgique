@@ -96,7 +96,6 @@
 .titre-jour .badge { margin-left: 4px; }
 #j-demain[hidden] { display: none; }
 .barre-outils .bouton:disabled { opacity: .4; cursor: not-allowed; }
-#d-modele { width: max-content; max-width: min(300px, 82vw); font-size: 11px; }
 
 /* page Prévision : le tableau des valeurs remplit la place sous le graphique (25/12/2026) ; page belge seulement */
 .be-grille.avec-valeurs { grid-template-rows: auto 1fr; margin-bottom: 22px; }
@@ -126,10 +125,34 @@
 .jauge-liste li { display: flex; align-items: center; padding: 5px 0; border-top: 1px solid var(--grid); }
 .jauge-liste li:first-child { border-top: 0; }
 .jauge-liste small { margin-left: 6px; color: var(--muted); font-size: 9px; }
-.jauge-liste b { margin-left: auto; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.jauge-liste b { white-space: nowrap; margin-left: auto; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (max-width: 980px) {
   .be-grille.avec-valeurs { grid-template-rows: none; }
   .be-grille.avec-valeurs > .carte, .be-grille.avec-valeurs > .be-tuiles { grid-column: 1; grid-row: auto; }
-  .be-grille.avec-valeurs > .be-tuiles .tuile:last-child { grid-column: 1 / -1; }
+  .be-grille.avec-valeurs > .be-tuiles .tuile.principal, .be-grille.avec-valeurs > .be-tuiles .tuile:last-child { grid-column: 1 / -1; }
+  .be-grille.avec-valeurs > .be-tuiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .carte-valeurs .cadre-table { flex: none; min-height: 0; max-height: 460px; }
 }
+
+/* choix du modèle en un clic, légende et interrupteurs des fourchettes (25/12/2026, à la place du menu et des cases à cocher) */
+#d-modele.choix-modele { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 8px; margin: 0 0 16px; padding: 0; border: 0; background: none; }
+.choix-modele button { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border: 1px solid var(--border); border-left: 4px solid var(--c); border-radius: 8px; background: var(--surface); color: var(--ink-2); font: inherit; text-align: left; cursor: pointer; }
+.choix-modele button b { font-size: 15px; font-weight: 600; color: var(--ink); }
+.choix-modele button span { font-size: 10px; color: var(--muted); }
+.choix-modele button:hover:not(:disabled) { background: var(--wash); }
+.choix-modele button[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--surface)); }
+.choix-modele button[aria-pressed="true"] span { color: var(--ink-2); }
+.choix-modele button:disabled { opacity: .45; cursor: not-allowed; }
+.legende-graph { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; margin: 0 0 12px; font-size: 11px; color: var(--ink-2); }
+.legende-traits, .interrupteurs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.legende-traits span { display: inline-flex; align-items: center; gap: 6px; }
+.legende-traits i { width: 16px; height: 0; border-top: 2.5px solid currentColor; }
+.legende-traits i.tirets { border-top-style: dashed; }
+.interrupteurs button { display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; border: 0; background: transparent; color: var(--ink-2); font: inherit; cursor: pointer; }
+.interrupteurs button:hover { color: var(--ink); }
+.interrupteurs i { width: 14px; height: 10px; border: 1px solid var(--axis); border-radius: 2px; }
+.bascule { position: relative; width: 28px; height: 16px; border-radius: 8px; background: var(--axis); transition: background .15s; }
+.bascule::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }
+.interrupteurs button[aria-checked="true"] .bascule { background: #2f8a4e; }
+.interrupteurs button[aria-checked="true"] .bascule::after { left: 14px; }
+@media (max-width: 480px) { .choix-modele button { padding: 9px 8px; } .choix-modele button span { font-size: 9px; } }
