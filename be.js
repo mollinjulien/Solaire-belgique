@@ -18,9 +18,9 @@ const couleur = (m) => css("--m-" + m);
 const jours = () => Object.keys(etat.d.jours).sort();
 const MODELES = () => etat.d.modeles;
 const DESCR = {
-  BE9: ["modèle en service depuis le 17/12/2026", "live model since 17/12/2026"],
-  BE14: ["modèle en observation depuis le 24/12/2026", "under observation since 24/12/2026"],
-  BE15: ["modèle en observation depuis le 25/12/2026", "under observation since 25/12/2026"],
+  BE9: ["modèle principal", "main model"],
+  BE14: ["modèle en observation", "model under observation"],
+  BE15: ["modèle en observation", "model under observation"],
 };
 function heures(X) {
   if (X.t) return X.t;
@@ -226,7 +226,7 @@ function afficherResultats() {
     vsE: moy(KN.map((j) => etat.d.jours[j].s.Naif.rmse)) / moy(KN.map((j) => etat.d.jours[j].s.Elia.rmse)) - 1 };
   const td = (x) => `<td class="nombre">${x}</td>`;
   $("r-table").innerHTML = `<thead><tr><th>${t("Prévision", "Forecast")}</th><th class="nombre">${t("Jours", "Days")}</th><th class="nombre">${t("Erreur moyenne (MW)", "Average error (MW)")}</th><th class="nombre">${t("Erreur en %", "Error in %")}</th><th class="nombre">${t("Contre Elia", "vs Elia")}</th><th class="nombre">${t("Contre le repère naïf", "vs naive")}</th><th class="nombre">${t("Fourchettes contre Elia", "Ranges vs Elia")}</th><th class="nombre">${t("Dans la fourchette", "Inside range")}</th><th class="nombre">${t("Jours gagnés contre Elia", "Days won vs Elia")}</th></tr></thead><tbody>`
-    + rangs.map((k) => { const r = resume(J, k); return `<tr class="cliquable ${k === m ? "choisi" : ""}" data-m="${k}" title="${t(...DESCR[k])}"><td><span class="pastille-m" style="color:var(--m-${k})"></span>${k}${k === "BE9" ? ` <small style="color:var(--muted)">${t("en service", "live")}</small>` : ` <small style="color:var(--muted)">${t("en observation", "under observation")}</small>`}</td>`
+    + rangs.map((k) => { const r = resume(J, k); return `<tr class="cliquable ${k === m ? "choisi" : ""}" data-m="${k}" title="${t(...DESCR[k])}"><td><span class="pastille-m" style="color:var(--m-${k})"></span>${k}${k === "BE9" ? ` <small style="color:var(--muted)">${t("modèle principal", "main model")}</small>` : ` <small style="color:var(--muted)">${t("modèle en observation", "model under observation")}</small>`}</td>`
       + td(r.n) + td(nb(r.rmse)) + td(pc(r.rmse / r.prod, 1)) + td(signe(r.rmse / r.e_rmse - 1)) + td(signe(r.m_rmse_n / r.n_rmse - 1)) + td(signe(r.wink / r.e_wink - 1)) + td(pc(r.couv)) + td(`${r.gagnes} / ${r.n}`) + `</tr>`; }).join("")
     + (!etat.vus.Elia ? "" : `<tr><td><span class="pastille-m" style="color:var(--s-elia)"></span>Elia <small style="color:var(--muted)">${t("veille 11 h", "11 am")}</small></td>` + td(RE.n) + td(nb(RE.rmse)) + td(pc(RE.rmse / RE.prod, 1)) + td("") + td(signe(RE.vsN)) + td("") + td(pc(RE.couv)) + td("") + `</tr>`)
     + (RN.n && etat.vus.Naif ? `<tr><td><span class="pastille-m" style="color:var(--s-naif)"></span>${t("Repère naïf", "Naive benchmark")} <small style="color:var(--muted)">${t("la veille", "day before")}</small></td>` + td(RN.n) + td(nb(RN.rmse)) + td(pc(RN.rmse / RN.prod, 1)) + td(signe(RN.vsE)) + td("") + td("") + td("–") + td("") + `</tr>` : "")

@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="be.css?v=15">
   <link rel="stylesheet" href="de.css?v=3">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
-  <script src="be.js?v=17" defer></script>
+  <script src="be.js?v=18" defer></script>
 </head>
 <body>
   <a class="aller-contenu" href="#contenu"><span class="texte-fr">Aller au contenu</span><span class="texte-en">Skip to content</span></a>
@@ -122,8 +122,8 @@
         <p class="texte-fr"><b>Erreur moyenne</b> : écart typique entre la ligne et la production réelle, en MW (racine de l'erreur quadratique moyenne, RMSE). Exemple : 300 MW d'erreur un jour où la production monte à 4 000 MW à midi.<br><b>Note de la fourchette</b> (score de Winkler) : largeur de la bande, plus une pénalité de 10 fois l'écart chaque fois que la production sort de la bande. Une bande trop large est pénalisée par sa largeur, une bande trop étroite par ses sorties. Plus petit = mieux.</p>
         <p class="texte-en"><b>Average error</b>: typical gap between the line and actual production, in MW (root mean squared error, RMSE).<br><b>Band score</b> (Winkler score): width of the band, plus a penalty of 10 times the miss whenever production falls outside. Too wide is penalised by width, too narrow by misses. Lower is better.</p>
         <h3 class="petit-titre"><span class="texte-fr">Prévisions en direct et prévisions refaites</span><span class="texte-en">Live and replayed forecasts</span></h3>
-        <p class="texte-fr"><b>BE9</b>, notre modèle en service, est calculé en direct chaque matin depuis le 17 décembre 2026. <b>BE14</b> et <b>BE15</b>, en observation, le sont depuis le 25 décembre 2026 : nous les suivons quelques semaines avant de décider si l'un d'eux remplace BE9. Avant ces dates, les prévisions ont été <b>refaites sur le passé</b> en se plaçant chaque jour comme si on était la veille au matin : le modèle n'apprend qu'avec ce qui était connu à ce moment-là. Les deux sont signalées sur le site.</p>
-        <p class="texte-en"><b>BE9</b>, our live model, has been computed every morning since 17 December 2026. <b>BE14</b> and <b>BE15</b>, under observation, have been since 25 December 2026: we will watch them for a few weeks before deciding whether one of them replaces BE9. Before these dates, forecasts were <b>replayed on past data</b>, each day as if it were the morning before: the model only learns from what was known at that time. Both are labelled on the site.</p>
+        <p class="texte-fr"><b>BE9</b> est notre modèle principal. <b>BE14</b> et <b>BE15</b> sont des modèles en observation : nous les suivons quelques semaines avant de décider si l'un d'eux remplace BE9. Les trois sont calculés en direct chaque matin ; les prévisions plus anciennes ont été <b>refaites sur le passé</b> en se plaçant chaque jour comme si on était la veille au matin : le modèle n'apprend qu'avec ce qui était connu à ce moment-là. Les deux sont signalées sur le site.</p>
+        <p class="texte-en"><b>BE9</b> is our main model. <b>BE14</b> and <b>BE15</b> are models under observation: we will watch them for a few weeks before deciding whether one of them replaces BE9. All three are computed live every morning; older forecasts were <b>replayed on past data</b>, each day as if it were the morning before: the model only learns from what was known at that time. Both are labelled on the site.</p>
       </div>
     </section>
   </main>
