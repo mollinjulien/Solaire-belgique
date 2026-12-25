@@ -55,6 +55,43 @@ function graphique(id, labels, S) {
   });
 }
 
+/* ------------------------------------------------------------ tableau des valeurs (par heure ou par quart d'heure) */
+function afficherValeurs(X, m, aReel, aElia, autres) {
+  const L = heures(X), parH = etat.pas !== "q", P = X.m[m];
+  $("d-grille").classList.toggle("sans-reel", !X.s);                                 // peu de tuiles à gauche : tableau sur toute la largeur
+  $("v-titre").textContent = parH ? t("Les valeurs, heure par heure", "The figures, hour by hour") : t("Les valeurs, quart d'heure par quart d'heure", "The figures, by quarter-hour");
+  $("v-pas").setAttribute("aria-label", t("Pas du tableau", "Table time step"));
+  $("v-pas").innerHTML = [["h", t("Par heure", "Hourly")], ["q", t("Par quart d'heure", "Quarter-hourly")]].map(([k, n]) => `<button type="button" data-p="${k}" aria-pressed="${(k === "h") === parH}">${n}</button>`).join("");
+  $("v-pas").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { etat.pas = b.dataset.p; ecrire("pas_be", etat.pas); afficherValeurs(X, m, aReel, aElia, autres); $("v-pas").querySelector(`[data-p="${etat.pas}"]`).focus(); }));
+  const C = [];
+  if (aReel) C.push({ nom: t("Réel", "Actual"), c: "--s-reel", v: X.reel, cls: "reel" });
+  C.push({ nom: m, c: `--m-${m}`, v: P.q50, cls: "fort" });
+  if (aReel) C.push({ nom: t("Écart", "Gap"), ecart: true });
+  C.push({ nom: t("Fourchette", "Range"), bande: true });
+  autres.forEach((k) => C.push({ nom: k, c: `--m-${k}`, v: X.m[k].q50 }));
+  if (aElia) C.push({ nom: "Elia", c: "--s-elia", v: X.e50 });
+  if (X.nv) C.push({ nom: t("Naïf", "Naive"), c: "--s-naif", v: X.nv });
+  // un groupe = une ligne ; les quarts d'heure absents des données sont ceux de la nuit (production nulle) : une heure compte toujours 4 quarts
+  let G = [];
+  L.forEach((h, i) => { if (parH && G.length && L[G[G.length - 1][0]].slice(0, 2) === h.slice(0, 2)) G[G.length - 1].push(i); else G.push([i]); });
+  const moy = (a, g) => (g.some((i) => a[i] == null) ? null : g.reduce((s, i) => s + a[i], 0) / (parH ? 4 : 1));
+  const plus = (d, dec = 0) => (d == null || isNaN(d) ? "–" : (Number(d.toFixed(dec)) > 0 ? "+" : "") + nb(Number(d.toFixed(dec)) || 0, dec));
+  const jour = G.map((i) => C.some((c) => c.v && moy(c.v, i) >= 0.5) || moy(P.q90, i) >= 0.5);   // de la première à la dernière ligne avec du soleil
+  if (jour.includes(true)) G = G.slice(jour.indexOf(true), jour.lastIndexOf(true) + 1);
+  const cellule = (c, i) => {
+    if (c.bande) return `<td class="faible">${nb(moy(P.q10, i))} – ${nb(moy(P.q90, i))}</td>`;
+    if (c.ecart) { const r = moy(X.reel, i); return `<td class="faible">${plus(r == null ? null : moy(P.q50, i) - r)}</td>`; }
+    return `<td class="${c.cls || ""}">${nb(moy(c.v, i))}</td>`;
+  };
+  const gwh = (a) => (a.some((v) => v == null) ? null : a.reduce((s, v) => s + v, 0) / 4000), reel = aReel ? gwh(X.reel) : null;
+  const total = (c) => (c.bande ? "" : c.ecart ? plus(reel == null ? null : gwh(P.q50) - reel, 1) : nb(gwh(c.v), 1));
+  $("v-table").innerHTML = `<thead><tr><th>${t("Heure", "Time")}</th>${C.map((c) => `<th>${c.c ? `<span class="pastille-m" style="color:var(${c.c})"></span>` : ""}${c.nom}</th>`).join("")}</tr></thead>`
+    + `<tbody>${G.map((g) => `<tr><td>${parH ? L[g[0]].slice(0, 2) + t(" h", ":00") : L[g[0]]}</td>${C.map((c) => cellule(c, g)).join("")}</tr>`).join("")}</tbody>`
+    + `<tfoot><tr><td>GWh</td>${C.map((c) => `<td>${total(c)}</td>`).join("")}</tr></tfoot>`;
+  $("v-note").textContent = (parH ? t("En MW, moyenne sur l'heure (12 h = de 12 h à 13 h).", "In MW, hourly average (12:00 = from 12:00 to 13:00).") : t("En MW, par quart d'heure.", "In MW, by quarter-hour."))
+    + (aReel ? t(` Écart = ${m} moins le réel.`, ` Gap = ${m} minus actual.`) : "");
+}
+
 /* ------------------------------------------------------------ onglet Prévision */
 function modeleDuJour(X) {
   if (X.m[etat.modele]) return etat.modele;
@@ -109,6 +146,7 @@ function afficherPrevision() {
   });
   $("d-note").textContent = t("Heures de Bruxelles, au quart d'heure. La fourchette contient la production 8 fois sur 10. Utilisez ‹ ›, les flèches du clavier ou le calendrier pour remonter les jours.",
     "Brussels time, quarter-hourly. The range should contain actual output 8 times out of 10. Use ‹ ›, the arrow keys or the calendar to browse past days.");
+  afficherValeurs(X, m, aReel, aElia, autres);
   // tuiles : chaque prévision avec son erreur (comme le site du prix)
   const L = heures(X), s = X.s || {};
   const pct = (k) => (s[k] ? s[k].rmse / X.r_moy : null);
@@ -292,6 +330,7 @@ function lireAncre() {
 function demarrer() {
   etat.langue = lire("langue_be") || "fr";
   document.documentElement.dataset.theme = lire("theme_be2") || "light";            // mode clair par défaut (demande de Julien, 26/11/2026)
+  etat.pas = lire("pas_be") || "h";
   try { Object.assign(etat.cases, JSON.parse(lire("cases_be") || "{}")); } catch (e) { /* réglages par défaut */ }
   try { Object.assign(etat.vus, JSON.parse(lire("vus_be14") || "{}")); } catch (e) { /* réglages par défaut */ }
   $("langue").addEventListener("click", () => { etat.langue = FR() ? "en" : "fr"; ecrire("langue_be", etat.langue); toutAfficher(); });
