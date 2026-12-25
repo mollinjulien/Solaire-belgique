@@ -2,7 +2,7 @@
    Onglets : Prévision (demain + tout l'historique, modèle au choix, courbes à cocher), Résultats (comparatif des modèles et d'Elia), Comment lire. */
 const $ = (id) => document.getElementById(id);
 const etat = { d: null, langue: "fr", onglet: "prevision", periode: "60", modele: "BE9", modeleR: "BE9", du: "", au: "", jour: null, graphs: {},
-  cases: { fourchette: true, reel: true, elia: true, elia_f: false, naif: false, autres: false }, vus: { BE9: true, BE8: true, BE6: true, Elia: true, Naif: true } };
+  cases: { fourchette: true, reel: true, elia: true, elia_f: false, naif: false, autres: false }, vus: { BE9: true, BE14: true, BE15: true, Elia: true, Naif: true } };
 const FR = () => etat.langue === "fr";
 const t = (fr, en) => (FR() ? fr : en);
 function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -19,14 +19,8 @@ const jours = () => Object.keys(etat.d.jours).sort();
 const MODELES = () => etat.d.modeles;
 const DESCR = {
   BE9: ["modèle en service depuis le 17/12/2026", "live model since 17/12/2026"],
-  BE8: ["modèle suivi depuis le 30/11/2026 (secours)", "tracked model since 30/11/2026 (backup)"],
-  BE7: ["modèle en service du 30/11 au 17/12/2026", "live model from 30/11 to 17/12/2026"],
-  BE6: ["modèle en service du 29 au 30/11/2026", "live model from 29 to 30/11/2026"],
-  BE5: ["modèle en service du 26 au 29/11/2026", "live model from 26 to 29/11/2026"],
-  BE4: ["quatrième version", "fourth version"],
-  BE3: ["troisième version", "third version"],
-  BE2: ["deuxième version (secours)", "second version (backup)"],
-  BE1: ["première version", "first version"],
+  BE14: ["modèle en observation depuis le 24/12/2026", "under observation since 24/12/2026"],
+  BE15: ["modèle en observation depuis le 25/12/2026", "under observation since 25/12/2026"],
 };
 function heures(X) {
   if (X.t) return X.t;
@@ -79,13 +73,14 @@ function afficherPrevision() {
   $("j-badge").textContent = direct ? t("Prévu en direct", "Live forecast") : tardif ? t("Calculé après 10 h", "Computed after 10 am") : "";
   $("j-badge").hidden = !direct && !tardif;
   $("d-titre").textContent = (j === etat.d.demain ? t("Demain : production solaire du ", "Tomorrow: solar output on ") : t("Production solaire du ", "Solar output on ")) + dateLongue(j);
-  const maj = etat.d.maj.split(" ");
-  $("maj").textContent = X.calcule_le && (direct || tardif)
-    ? t(`Prévision calculée le ${court(X.calcule_le.slice(0, 10))} à ${X.calcule_le.slice(11).replace(":", " h ")}, ${tardif ? "après" : "avant"} l'heure limite de 10 h`, `Forecast computed on ${court(X.calcule_le.slice(0, 10))} at ${X.calcule_le.slice(11)}, ${tardif ? "after" : "before"} the 10 am deadline`)
+  const maj = etat.d.maj.split(" "), le = P.le || X.calcule_le;                       // heure de calcul du modèle montré
+  $("maj").textContent = le && (direct || tardif)
+    ? t(`Prévision calculée le ${court(le.slice(0, 10))} à ${le.slice(11).replace(":", " h ")}, ${tardif ? "après" : "avant"} l'heure limite de 10 h`, `Forecast computed on ${court(le.slice(0, 10))} at ${le.slice(11)}, ${tardif ? "after" : "before"} the 10 am deadline`)
     : t(`Site mis à jour le ${court(maj[0])} à ${maj[1].replace(":", " h ")}`, `Site updated on ${court(maj[0])} at ${maj[1]}`);
   const al = [];
   if (tardif) al.push(t("Prévision calculée après 10 h : elle n'est pas comptée dans les scores.", "Forecast computed after 10 am: not counted in the scores."));
-  if ((direct || tardif) && X.secours && j === etat.d.demain) al.push(t(`Modèle de secours utilisé aujourd'hui (${X.principal}).`, `Backup model used today (${X.principal}).`));
+  if ((direct || tardif) && X.secours && m === X.principal) al.push(t(`${m} n'a pas pu être calculé pour ce jour : c'est la prévision de secours qui est montrée.`, `${m} could not be computed for this day: the backup forecast is shown.`));
+  if (m !== "BE9") al.push(t(`${m} est en observation : la prévision officielle du site est BE9.`, `${m} is under observation: the site's official forecast is BE9.`));
   $("d-alerte").hidden = !al.length; $("d-alerte").textContent = al.join(" ");
   // choix du modèle
   $("d-modele").setAttribute("aria-label", t("Notre modèle", "Our model"));
@@ -101,7 +96,7 @@ function afficherPrevision() {
     ["elia", `<i class="tirets" style="color:var(--s-elia)"></i>${eliaNom}`, aElia],
     ["elia_f", `<i class="bande" style="background:var(--bande-elia)"></i>${t("Fourchette d'Elia", "Elia's range")}`, aElia],
     ["naif", `<i style="color:var(--s-naif)"></i>${t("Repère naïf (la veille)", "Naive benchmark (day before)")}`, !!X.nv],
-    ["autres", `${autres.map((k) => `<i style="color:var(--m-${k})"></i>`).join("")}${t("Nos autres modèles", "Our other models")}`, autres.length > 0],
+    ["autres", `${autres.map((k) => `<i style="color:var(--m-${k})"></i>`).join("")}${autres.length ? autres.map((k) => t(`Notre prévision ${k}`, `Our ${k} forecast`)).join(", ") : t("Notre autre modèle", "Our other model")}`, autres.length > 0],
   ];
   $("etiq-courbes").textContent = t("Afficher", "Show");
   $("d-cases").innerHTML = C.map(([k, l, ok]) => `<label class="be-case${ok ? "" : " inactif"}"><input type="checkbox" data-c="${k}" ${etat.cases[k] && ok ? "checked" : ""} ${ok ? "" : "disabled"}>${l}</label>`).join("");
@@ -221,7 +216,7 @@ function afficherResultats() {
   $("r-cases").innerHTML = [...MODELES(), "Elia", "Naif"].map((k) => { const ok = k in noms || dispo.includes(k);
     return `<label class="be-case${ok ? "" : " inactif"}"${ok ? "" : ` title="${t("pas de prévision sur cette période", "no forecast for this period")}"`}><input type="checkbox" data-v="${k}" ${etat.vus[k] ? "checked" : ""} ${ok ? "" : "disabled"}><i style="color:var(--${k === "Elia" ? "s-elia" : k === "Naif" ? "s-naif" : "m-" + k})"></i>${noms[k] || k}</label>`; }).join("");
   $("r-cases").querySelectorAll("input").forEach((i) => i.addEventListener("change", () => {
-    etat.vus[i.dataset.v] = i.checked; ecrire("vus_be8", JSON.stringify(etat.vus)); afficherResultats();
+    etat.vus[i.dataset.v] = i.checked; ecrire("vus_be14", JSON.stringify(etat.vus)); afficherResultats();
     const n = document.querySelector(`#r-cases [data-v="${i.dataset.v}"]`); if (n) n.focus();
   }));
   const KN = J.filter((j) => etat.d.jours[j].s.Naif);
@@ -231,7 +226,7 @@ function afficherResultats() {
     vsE: moy(KN.map((j) => etat.d.jours[j].s.Naif.rmse)) / moy(KN.map((j) => etat.d.jours[j].s.Elia.rmse)) - 1 };
   const td = (x) => `<td class="nombre">${x}</td>`;
   $("r-table").innerHTML = `<thead><tr><th>${t("Prévision", "Forecast")}</th><th class="nombre">${t("Jours", "Days")}</th><th class="nombre">${t("Erreur moyenne (MW)", "Average error (MW)")}</th><th class="nombre">${t("Erreur en %", "Error in %")}</th><th class="nombre">${t("Contre Elia", "vs Elia")}</th><th class="nombre">${t("Contre le repère naïf", "vs naive")}</th><th class="nombre">${t("Fourchettes contre Elia", "Ranges vs Elia")}</th><th class="nombre">${t("Dans la fourchette", "Inside range")}</th><th class="nombre">${t("Jours gagnés contre Elia", "Days won vs Elia")}</th></tr></thead><tbody>`
-    + rangs.map((k) => { const r = resume(J, k); return `<tr class="cliquable ${k === m ? "choisi" : ""}" data-m="${k}" title="${t(...DESCR[k])}"><td><span class="pastille-m" style="color:var(--m-${k})"></span>${k}${k === "BE9" ? ` <small style="color:var(--muted)">${t("en service", "live")}</small>` : ""}</td>`
+    + rangs.map((k) => { const r = resume(J, k); return `<tr class="cliquable ${k === m ? "choisi" : ""}" data-m="${k}" title="${t(...DESCR[k])}"><td><span class="pastille-m" style="color:var(--m-${k})"></span>${k}${k === "BE9" ? ` <small style="color:var(--muted)">${t("en service", "live")}</small>` : ` <small style="color:var(--muted)">${t("en observation", "under observation")}</small>`}</td>`
       + td(r.n) + td(nb(r.rmse)) + td(pc(r.rmse / r.prod, 1)) + td(signe(r.rmse / r.e_rmse - 1)) + td(signe(r.m_rmse_n / r.n_rmse - 1)) + td(signe(r.wink / r.e_wink - 1)) + td(pc(r.couv)) + td(`${r.gagnes} / ${r.n}`) + `</tr>`; }).join("")
     + (!etat.vus.Elia ? "" : `<tr><td><span class="pastille-m" style="color:var(--s-elia)"></span>Elia <small style="color:var(--muted)">${t("veille 11 h", "11 am")}</small></td>` + td(RE.n) + td(nb(RE.rmse)) + td(pc(RE.rmse / RE.prod, 1)) + td("") + td(signe(RE.vsN)) + td("") + td(pc(RE.couv)) + td("") + `</tr>`)
     + (RN.n && etat.vus.Naif ? `<tr><td><span class="pastille-m" style="color:var(--s-naif)"></span>${t("Repère naïf", "Naive benchmark")} <small style="color:var(--muted)">${t("la veille", "day before")}</small></td>` + td(RN.n) + td(nb(RN.rmse)) + td(pc(RN.rmse / RN.prod, 1)) + td(signe(RN.vsE)) + td("") + td("") + td("–") + td("") + `</tr>` : "")
@@ -298,7 +293,7 @@ function demarrer() {
   etat.langue = lire("langue_be") || "fr";
   document.documentElement.dataset.theme = lire("theme_be2") || "light";            // mode clair par défaut (demande de Julien, 26/11/2026)
   try { Object.assign(etat.cases, JSON.parse(lire("cases_be") || "{}")); } catch (e) { /* réglages par défaut */ }
-  try { Object.assign(etat.vus, JSON.parse(lire("vus_be8") || "{}")); } catch (e) { /* réglages par défaut */ }
+  try { Object.assign(etat.vus, JSON.parse(lire("vus_be14") || "{}")); } catch (e) { /* réglages par défaut */ }
   $("langue").addEventListener("click", () => { etat.langue = FR() ? "en" : "fr"; ecrire("langue_be", etat.langue); toutAfficher(); });
   $("theme").addEventListener("click", () => {
     document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
