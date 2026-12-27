@@ -314,14 +314,19 @@ function afficherResultats() {
 }
 
 /* ------------------------------------------------------------ pied, onglets, réglages */
+const COURRIELS = { perso: "74.76.73.73.70.75.71.7c.73.70.6c.75.47.6e.74.68.70.73.35.6a.76.74" };
 function pied() {
   const li = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"></path></svg>';
   const mail = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 5.5h18v13H3z M3.5 6l8.5 7 8.5-7"></path></svg>';
   $("pied").innerHTML = `<div class="contact"><div class="contact-qui"><span class="contact-titre">Contact</span><span class="contact-nom">Julien Mollin</span></div><div class="contact-liens">`
     + `<a class="contact-lien linkedin" href="https://www.linkedin.com/in/julien-mollin/" target="_blank" rel="noopener" aria-label="LinkedIn : Julien Mollin">${li}<span>LinkedIn</span></a>`
-    + `<a class="contact-lien" href="mailto:mollinjulien@gmail.com">${mail}<span>mollinjulien@gmail.com</span></a></div></div>`
+    + `<a class="contact-lien courriel" href="#" data-c="perso" title="${t("Cliquer pour afficher l'adresse et écrire", "Click to show the address and write")}">${mail}<span>E-mail</span></a></div></div>`
     + `<p class="mentions">${t("Production mesurée et prévisions d'Elia : Elia Open Data. Aucune garantie : ces prévisions ne doivent pas servir à des décisions financières ou d'exploitation.",
       "Measured output and Elia's forecasts: Elia Open Data. No warranty: these forecasts must not be used for financial or operational decisions.")}</p>`;
+  $("pied").querySelectorAll("a.courriel").forEach((a) => a.addEventListener("click", (e) => {   // l'adresse n'existe qu'au clic (robots)
+    e.preventDefault(); const m = COURRIELS[a.dataset.c].split(".").map((x) => String.fromCharCode(parseInt(x, 16) - 7)).join("");
+    a.querySelector("span").textContent = m; a.href = "mailto:" + m; location.href = "mailto:" + m;
+  }));
 }
 function afficher() {
   document.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.onglet === etat.onglet; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
