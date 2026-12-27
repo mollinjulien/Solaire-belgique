@@ -312,10 +312,15 @@ function pied() {
   const mail = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 5.5h18v13H3z M3.5 6l8.5 7 8.5-7"></path></svg>';
   $("pied").innerHTML = `<div class="contact"><div class="contact-qui"><span class="contact-titre">Contact</span><span class="contact-nom">Julien Mollin</span></div><div class="contact-liens">`
     + `<a class="contact-lien linkedin" href="https://www.linkedin.com/in/julien-mollin/" target="_blank" rel="noopener" aria-label="LinkedIn : Julien Mollin">${li}<span>LinkedIn</span></a>`
-    + `<a class="contact-lien" href="mailto:mollinjulien@gmail.com">${mail}<span>mollinjulien@gmail.com</span></a></div></div>`
+    + `<a class="contact-lien courriel" href="#" data-c="perso" title="${t("Afficher l'adresse et écrire un e-mail", "Show the address and write an e-mail")}">${mail}<span>${t("E-mail", "Email")}</span></a></div></div>`
     + `<p class="mentions">${t("Production mesurée et prévision de 50Hertz : ENTSO-E Transparency Platform. Aucune garantie : ces prévisions ne doivent pas servir à des décisions financières ou d'exploitation.",
       "Measured output and 50Hertz forecast: ENTSO-E Transparency Platform. No warranty: these forecasts must not be used for financial or operational decisions.")}</p>`;
+  $("pied").querySelectorAll("a.courriel").forEach((a) => a.addEventListener("click", (e) => {   // (27/12/2026) l'adresse n'existe qu'au clic (robots)
+    e.preventDefault(); const m = COURRIELS[a.dataset.c].split(".").map((x) => String.fromCharCode(parseInt(x, 16) - 7)).join("");
+    a.querySelector("span").textContent = m; a.href = "mailto:" + m; location.href = "mailto:" + m;
+  }));
 }
+const COURRIELS = { perso: "74.76.73.73.70.75.71.7c.73.70.6c.75.47.6e.74.68.70.73.35.6a.76.74" };
 function afficher() {
   document.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.onglet === etat.onglet; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
   document.querySelectorAll(".panneau").forEach((p) => { p.hidden = p.id !== etat.onglet; });
