@@ -1,8 +1,8 @@
 /* Partie 50Hertz du site (fichier du chat 50Hertz, 06/12/2026) : lit data/donnees_50hertz.json (fabriqué par allemagne/service_de.py).
    Même présentation que la partie belge (be.js), avec deux filières (éolien, solaire), l'heure limite de 15 h la veille et la prévision du gestionnaire 50Hertz
-   (publiée vers 18 h la veille, sans fourchette) comme référence. Onglets : Prévision J+1, Résultats, Comment lire. */
+   (publiée vers 18 h la veille, sans fourchette) comme référence. Onglets : Prévision J+1, Résultats, API (27/12/2026 ; fichiers fabriqués par allemagne/api_de.py), Comment lire. */
 const $ = (id) => document.getElementById(id);
-const etat = { d: null, langue: "fr", onglet: "prevision", filiere: "eolien", periode: "60", modele: {}, modeleR: {}, du: "", au: "", jour: null, graphs: {},
+const etat = { d: null, langue: "fr", onglet: "prevision", filiere: "eolien", periode: "60", modele: {}, modeleR: {}, du: "", au: "", jour: null, langage: "python", graphs: {},
   cases: { fourchette: true, reel: true, ges: true, op: true, naif: false, autres: false }, vus: { AP: true, SP: true, OP: true, Gestionnaire: true, Naif: true } };
 const FR = () => etat.langue === "fr";
 const t = (fr, en) => (FR() ? fr : en);
@@ -306,6 +306,42 @@ function afficherResultats() {
     }).join("") + "</tbody>";
 }
 
+/* ------------------------------------------------------------ onglet API : l'exemple suit la filière choisie en haut */
+const API = "https://mollinjulien.github.io/Solaire-belgique/api/v1/50hertz/";
+const EXEMPLES = {
+  python: (f) => `import pandas as pd
+
+url = "${API}latest.csv"
+d = pd.read_csv(url, index_col="time_local", parse_dates=True)
+
+print(d[["${f}_q10", "${f}_q50", "${f}_q90"]])
+print(d["${f}_q50"].max(), "MW")`,
+  js: (f) => `const url = "${API}latest.json";
+const d = await (await fetch(url)).json();
+
+console.log(d.date, d.models.${f}.computed_at);
+console.table(d.forecast, ["time_local", "${f}_q10", "${f}_q50", "${f}_q90"]);`,
+  r: (f) => `d <- read.csv("${API}latest.csv")
+d$time_utc <- as.POSIXct(d$time_utc, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+
+head(d[, c("time_local", "${f}_q10", "${f}_q50", "${f}_q90")])
+plot(d$time_utc, d$${f}_q50, type = "l", ylab = "MW")`,
+};
+function afficherAPI() {
+  const s = etat.d.demain, X = F().jours[s], q = X && X.calcule_le;
+  $("a-maj").textContent = q ? t(`Dernière prévision disponible : ${dateLongue(s)}, calculée le ${court(q.slice(0, 10))} à ${q.slice(11).replace(":", " h ")}`, `Latest forecast available: ${dateLongue(s)}, computed on ${court(q.slice(0, 10))} at ${q.slice(11)}`) : "";
+  $("a-base").textContent = API;
+  $("a-exemple").textContent = EOL() ? t("Exemple : l'éolien de demain", "Example: tomorrow's wind") : t("Exemple : le solaire de demain", "Example: tomorrow's solar");
+  $("a-code").textContent = EXEMPLES[etat.langage](EOL() ? "wind" : "solar");
+  $("a-code").setAttribute("aria-label", t("Exemple de code", "Code example"));
+  document.querySelectorAll("#a-langages button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.l === etat.langage));
+  $("a-copier-base").textContent = $("a-copier-code").textContent = t("Copier", "Copy");
+}
+async function copier(b, texte) {
+  try { await navigator.clipboard.writeText(texte); b.textContent = t("Copié", "Copied"); } catch (e) { b.textContent = t("Copie refusée", "Copy refused"); }
+  setTimeout(() => { b.textContent = t("Copier", "Copy"); }, 1500);
+}
+
 /* ------------------------------------------------------------ pied, onglets, réglages */
 function pied() {
   const li = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"></path></svg>';
@@ -326,6 +362,7 @@ function afficher() {
   document.querySelectorAll(".panneau").forEach((p) => { p.hidden = p.id !== etat.onglet; });
   if (etat.onglet === "prevision") afficherPrevision();
   else if (etat.onglet === "resultats") afficherResultats();
+  else if (etat.onglet === "api") afficherAPI();
 }
 function toutAfficher() {
   document.documentElement.lang = etat.langue;
@@ -337,7 +374,7 @@ function toutAfficher() {
 }
 function lireAncre() {
   const h = location.hash.slice(1);
-  etat.onglet = ["resultats", "apropos"].includes(h) ? h : "prevision";
+  etat.onglet = ["resultats", "api", "apropos"].includes(h) ? h : "prevision";
 }
 function demarrer() {
   etat.langue = lire("langue_be") || "fr";                                                  // mêmes réglages de langue et de thème que la partie belge
@@ -369,6 +406,9 @@ function demarrer() {
     if (etat.onglet !== "prevision" || ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
     if (e.key === "ArrowLeft") pas(-1); else if (e.key === "ArrowRight") pas(1);
   });
+  document.querySelectorAll("#a-langages button").forEach((b) => b.addEventListener("click", () => { etat.langage = b.dataset.l; afficherAPI(); }));
+  $("a-copier-base").addEventListener("click", () => copier($("a-copier-base"), API));
+  $("a-copier-code").addEventListener("click", () => copier($("a-copier-code"), $("a-code").textContent));
   document.querySelector(".identite").addEventListener("click", (e) => { e.preventDefault(); location.hash = "#prevision"; });
   fetch("data/donnees_50hertz.json", { cache: "no-store" })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })

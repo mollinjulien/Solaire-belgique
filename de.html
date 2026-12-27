@@ -8,10 +8,10 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e0a800'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css?v=1">
   <link rel="stylesheet" href="design.css?v=1">
-  <link rel="stylesheet" href="be.css?v=10">
-  <link rel="stylesheet" href="de.css?v=5">
+  <link rel="stylesheet" href="be.css?v=19">
+  <link rel="stylesheet" href="de.css?v=6">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
-  <script src="de.js?v=12" defer></script>
+  <script src="de.js?v=13" defer></script>
 </head>
 <body class="de">
   <a class="aller-contenu" href="#contenu"><span class="texte-fr">Aller au contenu</span><span class="texte-en">Skip to content</span></a>
@@ -24,6 +24,7 @@
     <nav class="onglets" role="tablist" aria-label="Sections" aria-orientation="vertical">
       <button type="button" role="tab" id="tab-prevision" data-onglet="prevision" aria-controls="prevision"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 14l4-5 4 3 5-7"/></svg><span><span class="texte-fr">Prévision J+1</span><span class="texte-en">Forecast D+1</span></span></button>
       <button type="button" role="tab" id="tab-resultats" data-onglet="resultats" aria-controls="resultats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10m7 10V4m7 16v-7"/></svg><span><span class="texte-fr">Résultats</span><span class="texte-en">Track record</span></span></button>
+      <button type="button" role="tab" id="tab-api" data-onglet="api" aria-controls="api"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"/></svg><span>API</span></button>
       <button type="button" role="tab" id="tab-apropos" data-onglet="apropos" aria-controls="apropos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span><span class="texte-fr">Comment lire</span><span class="texte-en">How to read</span></span></button>
     </nav>
     <details class="parametres">
@@ -108,6 +109,55 @@
       <div class="carte">
         <h3 class="petit-titre" id="r-mois-titre"></h3>
         <div class="cadre-table libre"><table id="r-mois" class="table-donnees"></table></div>
+      </div>
+    </section>
+
+    <!-- ================================================ API -->
+    <section id="api" role="tabpanel" aria-labelledby="tab-api" class="panneau" hidden>
+      <p id="a-maj" class="maj"></p>
+      <div class="carte">
+        <h3 class="petit-titre"><span class="texte-fr">Nos prévisions dans vos programmes</span><span class="texte-en">Our forecasts in your own programs</span></h3>
+        <p class="intro"><span class="texte-fr">Sans clé, sans inscription : chaque adresse ci-dessous renvoie un fichier.</span><span class="texte-en">No key, no sign-up: each address below returns a file.</span></p>
+        <div class="cadre-table ouvert"><table class="table-donnees texte api-table"><tbody>
+          <tr><td><a href="api/v1/50hertz/latest.json"><code>latest.json</code></a></td><td><span class="texte-fr">La prévision de demain : éolien et solaire, quart d'heure par quart d'heure.</span><span class="texte-en">Tomorrow's forecast: wind and solar, quarter-hour by quarter-hour.</span></td></tr>
+          <tr><td><a href="api/v1/50hertz/latest.csv" download><code>latest.csv</code></a></td><td><span class="texte-fr">La même en tableau, une ligne par quart d'heure.</span><span class="texte-en">The same as a table, one row per quarter-hour.</span></td></tr>
+          <tr><td><a href="api/v1/50hertz/latest_excel.csv" download><code>latest_excel.csv</code></a></td><td><span class="texte-fr">La même, à ouvrir dans Excel en français ou en allemand.</span><span class="texte-en">The same, to open in French or German Excel.</span></td></tr>
+          <tr><td><a href="api/v1/50hertz/2026-12-24.json"><code>2026-12-24.json</code></a></td><td><span class="texte-fr">Un jour donné, depuis le 1er novembre 2025 : changez la date.</span><span class="texte-en">A given day, since 1 November 2025: change the date.</span></td></tr>
+          <tr><td><a href="api/v1/50hertz/history.csv" download><code>history.csv</code></a></td><td><span class="texte-fr">Tous les jours en un seul fichier (3,6 Mo).</span><span class="texte-en">All days in one file (3.6 MB).</span></td></tr>
+        </tbody></table></div>
+        <p class="note"><span class="texte-fr">Toutes commencent par</span><span class="texte-en">They all start with</span> <code id="a-base"></code> <button type="button" class="bouton" id="a-copier-base"></button></p>
+      </div>
+      <div class="carte">
+        <div class="api-tete"><h3 class="petit-titre" id="a-exemple"></h3><div class="segments" id="a-langages" role="group" aria-label="Langage / Language"><button type="button" data-l="python">Python</button><button type="button" data-l="js">JavaScript</button><button type="button" data-l="r">R</button></div></div>
+        <pre class="api-code" id="a-code" tabindex="0"></pre>
+        <button type="button" class="bouton" id="a-copier-code"></button>
+      </div>
+      <div class="carte">
+        <h3 class="petit-titre"><span class="texte-fr">Les champs</span><span class="texte-en">The fields</span></h3>
+        <div class="cadre-table ouvert"><table class="table-donnees texte api-table"><tbody>
+          <tr><td><code>wind_q50</code> <code>solar_q50</code></td><td><span class="texte-fr">notre prévision centrale de l'éolien (terre + mer) et du solaire, en MW</span><span class="texte-en">our central forecast for wind (onshore + offshore) and solar, in MW</span></td></tr>
+          <tr><td><code>wind_q10</code> <code>wind_q90</code></td><td><span class="texte-fr">le bas et le haut de la fourchette, en MW : la production devrait y tomber 8 fois sur 10 (pareil avec <code>solar_</code>)</span><span class="texte-en">bottom and top of the range, in MW: output should fall inside it 8 times out of 10 (same with <code>solar_</code>)</span></td></tr>
+          <tr><td><code>time_utc</code></td><td><span class="texte-fr">le début du quart d'heure, en temps universel</span><span class="texte-en">start of the quarter-hour, in UTC</span></td></tr>
+          <tr><td><code>time_local</code></td><td><span class="texte-fr">le début du quart d'heure, à l'heure de Berlin</span><span class="texte-en">start of the quarter-hour, Berlin time</span></td></tr>
+          <tr><td><code>date</code></td><td><span class="texte-fr">le jour prévu (JSON)</span><span class="texte-en">the forecast day (JSON)</span></td></tr>
+          <tr><td><code>type</code></td><td><span class="texte-fr"><code>live</code> : faite avant 15 h la veille ; <code>late</code> : faite après 15 h ; <code>replayed</code> : refaite sur le passé</span><span class="texte-en"><code>live</code>: made before 3 pm the day before; <code>late</code>: made after 3 pm; <code>replayed</code>: recomputed on past data</span></td></tr>
+          <tr><td><code>computed_at</code></td><td><span class="texte-fr">l'heure de calcul (JSON) ; vide pour une prévision refaite</span><span class="texte-en">when it was computed (JSON); empty for a replayed forecast</span></td></tr>
+          <tr><td><code>backup_used</code></td><td><span class="texte-fr"><code>true</code> les jours où un modèle de secours a remplacé le principal (JSON)</span><span class="texte-en"><code>true</code> on days when a backup model replaced the main one (JSON)</span></td></tr>
+        </tbody></table></div>
+        <p class="note"><span class="texte-fr">Mêmes adresses et mêmes noms pour la <a href='be.html#api'>Belgique</a>, sans <code>wind_</code> ni <code>solar_</code> : seul le solaire y est prévu.</span><span class="texte-en">Same addresses and names for <a href='be.html#api'>Belgium</a>, without <code>wind_</code> or <code>solar_</code>: only solar is forecast there.</span></p>
+      </div>
+      <div class="carte be-texte">
+        <h3 class="petit-titre"><span class="texte-fr">Bon à savoir</span><span class="texte-en">Good to know</span></h3>
+        <ul class="api-regles">
+          <li><span class="texte-fr"><b>Mise à jour</b> : une fois par jour, normalement vers 13 h 45 et avant 15 h (heure de Berlin). Relire plus d'une fois toutes les 10 minutes ne sert à rien.</span><span class="texte-en"><b>Updates</b>: once a day, normally around 1:45 pm and before 3 pm (Berlin time). Reading more than once every 10 minutes is pointless.</span></li>
+          <li><span class="texte-fr"><b>Vérifiez toujours la date</b> : en cas de panne chez nous, l'ancienne prévision reste en ligne.</span><span class="texte-en"><b>Always check the date</b>: if something breaks on our side, the previous forecast stays online.</span></li>
+          <li><span class="texte-fr"><b>Stable</b> : un champ ne change jamais de nom et ne disparaît pas ; de nouveaux peuvent s'ajouter.</span><span class="texte-en"><b>Stable</b>: a field is never renamed or removed; new ones may be added.</span></li>
+          <li><span class="texte-fr"><b>Jours passés</b> : quand nous améliorons un modèle, nous refaisons l'historique, donc ses valeurs peuvent changer. Pour juger nos prévisions en direct, gardez les jours <code>live</code>.</span><span class="texte-en"><b>Past days</b>: when we improve a model we replay the history, so its values may change. To judge our live forecasts, keep the <code>live</code> days.</span></li>
+          <li><span class="texte-fr"><b>Usage</b> : gratuit et non commercial, en citant ce site. Pour un usage commercial, écrivez-nous (lien en bas de page).</span><span class="texte-en"><b>Use</b>: free for non-commercial purposes, with credit to this site. For commercial use, write to us (link at the bottom).</span></li>
+          <li><span class="texte-fr"><b>Aucune garantie</b> : le service peut s'arrêter ou se tromper. Ces prévisions ne doivent pas servir à des décisions financières ou d'exploitation.</span><span class="texte-en"><b>No warranty</b>: the service may stop or be wrong. These forecasts must not be used for financial or operational decisions.</span></li>
+        </ul>
+        <p class="note"><span class="texte-fr">Une partie des données météo vient de WeatherNext 3 (Google). Google n'a ni validé ni soutenu ce site. Ses conditions excluent l'usage au Japon, en Corée du Sud, en Indonésie, à Cuba, en Iran, en Corée du Nord, en Crimée et dans les régions occupées de Donetsk et Louhansk. Mention demandée par Google :</span><span class="texte-en">Part of the weather data comes from WeatherNext 3 (Google). Google has neither reviewed nor endorsed this site. Its terms exclude use in Japan, South Korea, Indonesia, Cuba, Iran, North Korea, Crimea and the occupied Donetsk and Luhansk regions. Notice required by Google:</span></p>
+        <p class="note api-mention" lang="en">© 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" target="_blank" rel="noopener">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
       </div>
     </section>
 

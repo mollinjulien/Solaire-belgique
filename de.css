@@ -51,3 +51,21 @@ body.de .be-chiffre:only-child { grid-row: auto; display: block; }
   body.de .be-chiffre { grid-column: span 3; }
   body.de .be-chiffres:has(> :nth-child(5):last-child) > :first-child { grid-column: 1 / -1; }
 }
+
+/* onglet API (27/12/2026) */
+body.de .api-table td { white-space: normal; }
+body.de .api-table td:first-child { white-space: nowrap; width: 1%; }
+body.de #api code { font-size: .95em; background: var(--wash); border-radius: 4px; padding: 1px 5px; color: var(--ink); overflow-wrap: anywhere; }
+body.de #api a code { color: inherit; }
+body.de .api-table a { color: var(--action); text-decoration: underline; }
+body.de .api-tete { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+body.de .api-tete .petit-titre { margin: 0; }
+body.de .api-code { max-width: none; margin: 12px 0; padding: 14px 16px; overflow-x: auto; border: 1px solid var(--border); border-radius: 7px; background: var(--wash); color: var(--ink); font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; }
+body.de .api-regles { margin: 0; padding-left: 18px; }
+body.de .api-regles li { margin: 0 0 8px; line-height: 1.6; }
+body.de .api-mention { margin-top: 4px; font-size: 11px; overflow-wrap: anywhere; }
+@media (max-width: 480px) { body.de .onglets button { gap: 6px; padding: 10px 7px; } body.de .onglets button svg { width: 14px; height: 14px; } }   /* quatre onglets visibles sur téléphone */
+@media (max-width: 620px) {
+  body.de .api-table, body.de .api-table tbody, body.de .api-table tr, body.de .api-table td { display: block; width: auto; }
+  body.de .api-table td:first-child { width: auto; padding-bottom: 0; border-bottom: 0; white-space: normal; }
+}
