@@ -156,3 +156,18 @@
 .interrupteurs button[aria-checked="true"] .bascule { background: #2f8a4e; }
 .interrupteurs button[aria-checked="true"] .bascule::after { left: 14px; }
 @media (max-width: 480px) { .choix-modele button { padding: 9px 8px; } .choix-modele button span { font-size: 9px; } }
+
+/* onglet API (27/12/2026) */
+.be-texte .cadre-table { max-width: 900px; }
+.api-table td:first-child { width: 30%; }
+.api-adresses td:first-child { width: 22%; }
+.api-table code, .api-code code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+.api-table a { color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.api-table a b { display: inline-block; color: var(--action); }
+.api-table a:hover { text-decoration: underline; }
+.api-code { max-width: 900px; margin: 12px 0 0; padding: 14px 16px; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--wash); color: var(--ink); font-size: 12px; line-height: 1.7; }
+.api-mention { margin-top: 4px; font-size: 11px; overflow-wrap: anywhere; }
+.api-code[hidden] { display: none; }
+div.api-code code { overflow-wrap: anywhere; }
+@media (max-width: 700px) { .api-adresses td, .api-adresses td:first-child { display: block; width: auto; } .api-adresses td:first-child { padding-bottom: 0; border-bottom: 0; } .api-adresses td + td { padding-top: 2px; } }
+@media (max-width: 480px) { body:not(.de) .onglets button { gap: 6px; padding: 10px 7px; } body:not(.de) .onglets button svg { width: 14px; height: 14px; } }   /* quatre onglets visibles sur téléphone */

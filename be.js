@@ -344,7 +344,7 @@ function toutAfficher() {
 }
 function lireAncre() {
   const h = location.hash.slice(1);
-  etat.onglet = ["resultats", "apropos"].includes(h) ? h : "prevision";
+  etat.onglet = ["resultats", "apropos", "api"].includes(h) ? h : "prevision";
 }
 function demarrer() {
   etat.langue = lire("langue_be") || "fr";
@@ -372,6 +372,11 @@ function demarrer() {
   document.addEventListener("keydown", (e) => {
     if (etat.onglet !== "prevision" || ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
     if (e.key === "ArrowLeft") pas(-1); else if (e.key === "ArrowRight") pas(1);
+  });
+  $("api-choix").addEventListener("click", (e) => {                                  // onglet API : exemple choisi
+    const x = e.target.dataset.ex; if (!x) return;
+    $("api-choix").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.ex === x));
+    document.querySelectorAll(".api-code").forEach((b) => { b.hidden = b.dataset.ex !== x; });
   });
   document.querySelector(".identite").addEventListener("click", (e) => { e.preventDefault(); location.hash = "#prevision"; });
   fetch("data/donnees.json", { cache: "no-store" })

@@ -8,10 +8,10 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e8a317'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css?v=1">
   <link rel="stylesheet" href="design.css?v=1">
-  <link rel="stylesheet" href="be.css?v=18">
+  <link rel="stylesheet" href="be.css?v=19">
   <link rel="stylesheet" href="de.css?v=3">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
-  <script src="be.js?v=23" defer></script>
+  <script src="be.js?v=24" defer></script>
 </head>
 <body>
   <a class="aller-contenu" href="#contenu"><span class="texte-fr">Aller au contenu</span><span class="texte-en">Skip to content</span></a>
@@ -25,6 +25,7 @@
       <button type="button" role="tab" id="tab-prevision" data-onglet="prevision" aria-controls="prevision"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 14l4-5 4 3 5-7"/></svg><span><span class="texte-fr">Prévision J+1</span><span class="texte-en">Forecast D+1</span></span></button>
       <button type="button" role="tab" id="tab-resultats" data-onglet="resultats" aria-controls="resultats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10m7 10V4m7 16v-7"/></svg><span><span class="texte-fr">Résultats</span><span class="texte-en">Track record</span></span></button>
       <button type="button" role="tab" id="tab-apropos" data-onglet="apropos" aria-controls="apropos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span><span class="texte-fr">Comment lire</span><span class="texte-en">How to read</span></span></button>
+      <button type="button" role="tab" id="tab-api" data-onglet="api" aria-controls="api"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg><span>API</span></button>
     </nav>
     <details class="parametres">
       <summary>
@@ -129,6 +130,49 @@
         <h3 class="petit-titre"><span class="texte-fr">Prévisions en direct et prévisions refaites</span><span class="texte-en">Live and replayed forecasts</span></h3>
         <p class="texte-fr"><b>BE9</b> est notre modèle principal. <b>BE14</b> et <b>BE15</b> sont des modèles en observation : nous les suivons quelques semaines avant de décider si l'un d'eux remplace BE9. Les trois sont calculés en direct chaque matin ; les prévisions plus anciennes ont été <b>refaites sur le passé</b> en se plaçant chaque jour comme si on était la veille au matin : le modèle n'apprend qu'avec ce qui était connu à ce moment-là. Les deux sont signalées sur le site.</p>
         <p class="texte-en"><b>BE9</b> is our main model. <b>BE14</b> and <b>BE15</b> are models under observation: we will watch them for a few weeks before deciding whether one of them replaces BE9. All three are computed live every morning; older forecasts were <b>replayed on past data</b>, each day as if it were the morning before: the model only learns from what was known at that time. Both are labelled on the site.</p>
+      </div>
+    </section>
+
+    <!-- ================================================ API -->
+    <section id="api" role="tabpanel" aria-labelledby="tab-api" class="panneau" hidden>
+      <div class="carte be-texte">
+        <h3 class="petit-titre"><span class="texte-fr">Récupérer nos prévisions automatiquement</span><span class="texte-en">Get our forecasts automatically</span></h3>
+        <p class="texte-fr">Nos prévisions sont disponibles à des adresses fixes, lisibles par n'importe quel programme ou tableur. C'est gratuit, sans inscription et sans clé.</p><p class="texte-en">Our forecasts are available at fixed addresses that any program or spreadsheet can read. Free, no sign-up, no key.</p>
+        <div class="cadre-table libre"><table class="table-donnees texte api-table api-adresses"><tbody>
+          <tr><td><span class="texte-fr">Dernière prévision (JSON)</span><span class="texte-en">Latest forecast (JSON)</span></td><td><a href="api/v1/belgium/latest.json" target="_blank" rel="noopener"><code>https://mollinjulien.github.io/Solaire-belgique/api/v1/belgium/<b>latest.json</b></code></a></td></tr>
+          <tr><td><span class="texte-fr">Dernière prévision (CSV, Excel)</span><span class="texte-en">Latest forecast (CSV, Excel)</span></td><td><a href="api/v1/belgium/latest.csv" target="_blank" rel="noopener"><code>https://mollinjulien.github.io/Solaire-belgique/api/v1/belgium/<b>latest.csv</b></code></a></td></tr>
+          <tr><td><span class="texte-fr">Un jour donné : changer la date dans l'adresse (depuis le 04/04/2026)</span><span class="texte-en">A given day: change the date in the address (since 4 April 2026)</span></td><td><a href="api/v1/belgium/2026-12-28.json" target="_blank" rel="noopener"><code>https://mollinjulien.github.io/Solaire-belgique/api/v1/belgium/<b>2026-12-28.json</b></code></a></td></tr>
+          <tr><td><span class="texte-fr">Tout l'historique en un seul fichier (CSV)</span><span class="texte-en">Full history in one file (CSV)</span></td><td><a href="api/v1/belgium/history.csv" target="_blank" rel="noopener"><code>https://mollinjulien.github.io/Solaire-belgique/api/v1/belgium/<b>history.csv</b></code></a></td></tr>
+        </tbody></table></div>
+        <p class="texte-fr note">La prévision du lendemain paraît chaque matin vers 9 h 10 (heure de Bruxelles) et peut être affinée jusqu'à 10 h. Une nouvelle version peut mettre 10 minutes à apparaître. Vérifiez toujours la date : si un matin la prévision manque, l'adresse garde la précédente.</p><p class="texte-en note">The next-day forecast is published every morning around 9:10 am (Brussels time) and may be refined until 10 am. A new version can take 10 minutes to show up. Always check the date: if a forecast is missing one morning, the address keeps the previous one.</p>
+        <h3 class="petit-titre"><span class="texte-fr">Exemple</span><span class="texte-en">Example</span></h3>
+        <div class="segments" id="api-choix" role="group" aria-label="Exemple / Example"><button type="button" data-ex="python" aria-pressed="true">Python</button><button type="button" data-ex="js" aria-pressed="false">JavaScript</button><button type="button" data-ex="excel" aria-pressed="false">Excel</button></div>
+        <pre class="api-code" data-ex="python" tabindex="0"><code>import pandas as pd
+
+url = "https://mollinjulien.github.io/Solaire-belgique/api/v1/belgium/latest.csv"
+prev = pd.read_csv(url, parse_dates=["time_utc"], index_col="time_utc")
+
+print(prev["q50"].max(), "MW")</code></pre>
+        <pre class="api-code" data-ex="js" tabindex="0" hidden><code>const url = "https://mollinjulien.github.io/Solaire-belgique/api/v1/belgium/latest.json";
+const prev = await (await fetch(url)).json();
+
+console.log(prev.date, prev.forecast[48].q50, "MW");</code></pre>
+        <div class="api-code" data-ex="excel" hidden><span class="texte-fr">Onglet <b>Données</b>, puis <b>À partir du web</b>, et coller l'adresse :</span><span class="texte-en"><b>Data</b> tab, then <b>From Web</b>, and paste the address:</span><br><code>https://mollinjulien.github.io/Solaire-belgique/api/v1/belgium/latest.csv</code></div>
+        <h3 class="petit-titre"><span class="texte-fr">Ce que contiennent les fichiers</span><span class="texte-en">What the files contain</span></h3>
+        <div class="cadre-table libre"><table class="table-donnees texte api-table"><tbody>
+          <tr><td><code>time_utc</code></td><td><span class="texte-fr">Début du quart d'heure, heure universelle</span><span class="texte-en">Start of the quarter-hour, UTC</span></td></tr>
+          <tr><td><code>time_local</code></td><td><span class="texte-fr">Début du quart d'heure, heure de Bruxelles</span><span class="texte-en">Start of the quarter-hour, Brussels time</span></td></tr>
+          <tr><td><code>q50</code></td><td><span class="texte-fr">Prévision centrale de notre modèle principal, en MW</span><span class="texte-en">Central forecast of our main model, in MW</span></td></tr>
+          <tr><td><code>q10, q90</code></td><td><span class="texte-fr">Bas et haut de la fourchette, en MW</span><span class="texte-en">Bottom and top of the range, in MW</span></td></tr>
+          <tr><td><code>BE9_q50, BE14_q50, BE15_q50…</code></td><td><span class="texte-fr">Les mêmes valeurs, modèle par modèle</span><span class="texte-en">Same values, model by model</span></td></tr>
+          <tr><td><code>date</code></td><td><span class="texte-fr">Jour prévu (JSON)</span><span class="texte-en">Forecast day (JSON)</span></td></tr>
+          <tr><td><code>type</code></td><td><span class="texte-fr">live : faite avant 10 h la veille ; late : faite après 10 h ; replayed : refaite sur le passé</span><span class="texte-en">live: made before 10 am the day before; late: made after 10 am; replayed: recomputed on past data</span></td></tr>
+          <tr><td><code>backup_used</code></td><td><span class="texte-fr">true les jours où un modèle de secours a remplacé le principal (JSON)</span><span class="texte-en">true on days when a backup model replaced the main one (JSON)</span></td></tr>
+        </tbody></table></div>
+        <h3 class="petit-titre"><span class="texte-fr">Conditions</span><span class="texte-en">Terms</span></h3>
+        <p class="texte-fr">Usage personnel, recherche et enseignement, en citant ce site. Pour un usage commercial, écrivez-nous d'abord (contact en bas de page). Aucune garantie : ni sur l'exactitude des prévisions, ni sur la disponibilité du service.</p><p class="texte-en">Personal, research and teaching use, with a mention of this site. For commercial use, please contact us first (see bottom of page). No warranty, neither on forecast accuracy nor on service availability.</p>
+        <p class="texte-fr note">Une partie des données météo vient de WeatherNext 3 (Google). Google n'a ni validé ni soutenu ce site. Mention demandée par Google :</p><p class="texte-en note">Part of the weather data comes from WeatherNext 3 (Google). Google has neither reviewed nor endorsed this site. Notice required by Google:</p>
+        <p class="note api-mention" lang="en">© 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" target="_blank" rel="noopener">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
       </div>
     </section>
   </main>
