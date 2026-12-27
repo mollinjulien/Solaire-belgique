@@ -1,5 +1,5 @@
 /* Site du solaire belge (v2) : lit data/donnees.json (fabriqué par belgique/site_be.py).
-   Onglets : Prévision (demain + tout l'historique, modèle au choix, courbes à cocher), Résultats (comparatif des modèles et d'Elia), Comment lire. */
+   Onglets : Prévision (demain + tout l'historique, modèle au choix, courbes à cocher), Résultats (comparatif des modèles et d'Elia). */
 const $ = (id) => document.getElementById(id);
 const etat = { d: null, langue: "fr", onglet: "prevision", periode: "60", modele: "BE9", modeleR: "BE9", du: "", au: "", jour: null, graphs: {},
   cases: { fourchette: true, reel: true, elia: true, elia_f: false, naif: false, autres: false }, vus: { BE9: true, BE14: true, BE15: true, Elia: true, Naif: true } };
@@ -344,7 +344,7 @@ function toutAfficher() {
 }
 function lireAncre() {
   const h = location.hash.slice(1);
-  etat.onglet = ["resultats", "apropos", "api"].includes(h) ? h : "prevision";
+  etat.onglet = ["resultats", "api"].includes(h) ? h : "prevision";
 }
 function demarrer() {
   etat.langue = lire("langue_be") || "fr";

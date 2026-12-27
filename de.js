@@ -1,6 +1,6 @@
 /* Partie 50Hertz du site (fichier du chat 50Hertz, 06/12/2026) : lit data/donnees_50hertz.json (fabriqué par allemagne/service_de.py).
    Même présentation que la partie belge (be.js), avec deux filières (éolien, solaire), l'heure limite de 15 h la veille et la prévision du gestionnaire 50Hertz
-   (publiée vers 18 h la veille, sans fourchette) comme référence. Onglets : Prévision J+1, Résultats, API (27/12/2026 ; fichiers fabriqués par allemagne/api_de.py), Comment lire. */
+   (publiée vers 18 h la veille, sans fourchette) comme référence. Onglets : Prévision J+1, Résultats, API (27/12/2026 ; fichiers fabriqués par allemagne/api_de.py). */
 const $ = (id) => document.getElementById(id);
 const etat = { d: null, langue: "fr", onglet: "prevision", filiere: "eolien", periode: "60", modele: {}, modeleR: {}, du: "", au: "", jour: null, langage: "python", graphs: {},
   cases: { fourchette: true, reel: true, ges: true, op: true, naif: false, autres: false }, vus: { AP: true, SP: true, OP: true, Gestionnaire: true, Naif: true } };
@@ -374,7 +374,7 @@ function toutAfficher() {
 }
 function lireAncre() {
   const h = location.hash.slice(1);
-  etat.onglet = ["resultats", "api", "apropos"].includes(h) ? h : "prevision";
+  etat.onglet = ["resultats", "api"].includes(h) ? h : "prevision";
 }
 function demarrer() {
   etat.langue = lire("langue_be") || "fr";                                                  // mêmes réglages de langue et de thème que la partie belge

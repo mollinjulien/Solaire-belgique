@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="be.css?v=19">
   <link rel="stylesheet" href="de.css?v=3">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
-  <script src="be.js?v=24" defer></script>
+  <script src="be.js?v=25" defer></script>
 </head>
 <body>
   <a class="aller-contenu" href="#contenu"><span class="texte-fr">Aller au contenu</span><span class="texte-en">Skip to content</span></a>
@@ -24,7 +24,6 @@
     <nav class="onglets" role="tablist" aria-label="Sections" aria-orientation="vertical">
       <button type="button" role="tab" id="tab-prevision" data-onglet="prevision" aria-controls="prevision"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 14l4-5 4 3 5-7"/></svg><span><span class="texte-fr">Prévision J+1</span><span class="texte-en">Forecast D+1</span></span></button>
       <button type="button" role="tab" id="tab-resultats" data-onglet="resultats" aria-controls="resultats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10m7 10V4m7 16v-7"/></svg><span><span class="texte-fr">Résultats</span><span class="texte-en">Track record</span></span></button>
-      <button type="button" role="tab" id="tab-apropos" data-onglet="apropos" aria-controls="apropos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span><span class="texte-fr">Comment lire</span><span class="texte-en">How to read</span></span></button>
       <button type="button" role="tab" id="tab-api" data-onglet="api" aria-controls="api"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg><span>API</span></button>
     </nav>
     <details class="parametres">
@@ -112,24 +111,6 @@
       <div class="carte">
         <h3 class="petit-titre" id="r-mois-titre"></h3>
         <div class="cadre-table libre"><table id="r-mois" class="table-donnees"></table></div>
-      </div>
-    </section>
-
-    <!-- ================================================ COMMENT LIRE -->
-    <section id="apropos" role="tabpanel" aria-labelledby="tab-apropos" class="panneau" hidden>
-      <div class="carte be-texte">
-        <h3 class="petit-titre"><span class="texte-fr">Ce que montre le site</span><span class="texte-en">What this site shows</span></h3>
-        <p class="texte-fr">Chaque matin, avant 10 h, nous prévoyons la production de tous les panneaux solaires de Belgique pour le lendemain, quart d'heure par quart d'heure (en mégawatts, MW). C'est l'heure limite de Predico, le concours de prévision organisé par Elia, le gestionnaire du réseau belge.</p>
-        <p class="texte-en">Every morning, before 10 am, we forecast the output of all solar panels in Belgium for the next day, quarter-hour by quarter-hour (in megawatts, MW). This is the deadline of Predico, the forecasting challenge run by Elia, the Belgian grid operator.</p>
-        <h3 class="petit-titre"><span class="texte-fr">La ligne et la fourchette</span><span class="texte-en">The line and the band</span></h3>
-        <p class="texte-fr">La <b>ligne</b> est notre prévision centrale : une chance sur deux que la production soit au-dessus, une sur deux en dessous. La <b>bande colorée</b> est la fourchette : la production devrait y tomber 8 quarts d'heure sur 10. Une bande étroite veut dire que nous sommes sûrs de nous (ciel bien dégagé ou bien couvert) ; une bande large, que la météo est incertaine (nuages qui passent, brouillard).</p>
-        <p class="texte-en">The <b>line</b> is our central forecast: even odds that production ends up above or below it. The <b>shaded band</b> is the range: production should fall inside it 8 quarter-hours out of 10. A narrow band means we are confident (clear or fully overcast sky); a wide band means uncertain weather (passing clouds, fog).</p>
-        <h3 class="petit-titre"><span class="texte-fr">Les deux notes</span><span class="texte-en">The two scores</span></h3>
-        <p class="texte-fr"><b>Erreur moyenne</b> : écart typique entre la ligne et la production réelle, en MW (racine de l'erreur quadratique moyenne, RMSE). Exemple : 300 MW d'erreur un jour où la production monte à 4 000 MW à midi.<br><b>Note de la fourchette</b> (score de Winkler) : largeur de la bande, plus une pénalité de 10 fois l'écart chaque fois que la production sort de la bande. Une bande trop large est pénalisée par sa largeur, une bande trop étroite par ses sorties. Plus petit = mieux.</p>
-        <p class="texte-en"><b>Average error</b>: typical gap between the line and actual production, in MW (root mean squared error, RMSE).<br><b>Band score</b> (Winkler score): width of the band, plus a penalty of 10 times the miss whenever production falls outside. Too wide is penalised by width, too narrow by misses. Lower is better.</p>
-        <h3 class="petit-titre"><span class="texte-fr">Prévisions en direct et prévisions refaites</span><span class="texte-en">Live and replayed forecasts</span></h3>
-        <p class="texte-fr"><b>BE9</b> est notre modèle principal. <b>BE14</b> et <b>BE15</b> sont des modèles en observation : nous les suivons quelques semaines avant de décider si l'un d'eux remplace BE9. Les trois sont calculés en direct chaque matin ; les prévisions plus anciennes ont été <b>refaites sur le passé</b> en se plaçant chaque jour comme si on était la veille au matin : le modèle n'apprend qu'avec ce qui était connu à ce moment-là. Les deux sont signalées sur le site.</p>
-        <p class="texte-en"><b>BE9</b> is our main model. <b>BE14</b> and <b>BE15</b> are models under observation: we will watch them for a few weeks before deciding whether one of them replaces BE9. All three are computed live every morning; older forecasts were <b>replayed on past data</b>, each day as if it were the morning before: the model only learns from what was known at that time. Both are labelled on the site.</p>
       </div>
     </section>
 
