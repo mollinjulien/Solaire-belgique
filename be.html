@@ -8,10 +8,10 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e8a317'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css?v=1">
   <link rel="stylesheet" href="design.css?v=1">
-  <link rel="stylesheet" href="be.css?v=19">
+  <link rel="stylesheet" href="be.css?v=20">
   <link rel="stylesheet" href="de.css?v=3">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
-  <script src="be.js?v=25" defer></script>
+  <script src="be.js?v=26" defer></script>
 </head>
 <body>
   <a class="aller-contenu" href="#contenu"><span class="texte-fr">Aller au contenu</span><span class="texte-en">Skip to content</span></a>
@@ -69,7 +69,6 @@
               </div>
               <button type="button" id="j-demain" class="bouton"></button>
             </div>
-            <div class="choix-modele" id="d-modele" role="group"></div>
             <div class="legende-graph"><div class="legende-traits" id="d-legende"></div><div class="interrupteurs" id="d-cases"></div></div>
             <div class="graphique haut"><canvas id="d-graph" role="img"></canvas></div>
             <p class="note" id="d-note"></p>
@@ -99,7 +98,6 @@
         </div>
         <div class="be-chiffres" id="r-chiffres"></div>
         <h3 class="petit-titre" id="r-comp-titre"></h3>
-        <div class="be-barre"><span class="etiq" id="etiq-modeles"></span><details class="be-menu" id="r-menu"><summary id="r-menu-titre"></summary><div class="be-menu-liste" id="r-cases" role="group" aria-labelledby="etiq-modeles"></div></details></div>
         <div class="cadre-table libre"><table id="r-table" class="table-donnees"></table></div>
         <p class="note" id="r-note"></p>
       </div>
@@ -145,10 +143,10 @@ console.log(prev.date, prev.forecast[48].q50, "MW");</code></pre>
           <tr><td><code>time_local</code></td><td><span class="texte-fr">Début du quart d'heure, heure de Bruxelles</span><span class="texte-en">Start of the quarter-hour, Brussels time</span></td></tr>
           <tr><td><code>q50</code></td><td><span class="texte-fr">Prévision centrale de notre modèle principal, en MW</span><span class="texte-en">Central forecast of our main model, in MW</span></td></tr>
           <tr><td><code>q10, q90</code></td><td><span class="texte-fr">Bas et haut de la fourchette, en MW</span><span class="texte-en">Bottom and top of the range, in MW</span></td></tr>
-          <tr><td><code>BE9_q50, BE14_q50, BE15_q50…</code></td><td><span class="texte-fr">Les mêmes valeurs, modèle par modèle</span><span class="texte-en">Same values, model by model</span></td></tr>
           <tr><td><code>date</code></td><td><span class="texte-fr">Jour prévu (JSON)</span><span class="texte-en">Forecast day (JSON)</span></td></tr>
           <tr><td><code>type</code></td><td><span class="texte-fr">live : faite avant 10 h la veille ; late : faite après 10 h ; replayed : refaite sur le passé</span><span class="texte-en">live: made before 10 am the day before; late: made after 10 am; replayed: recomputed on past data</span></td></tr>
-          <tr><td><code>backup_used</code></td><td><span class="texte-fr">true les jours où un modèle de secours a remplacé le principal (JSON)</span><span class="texte-en">true on days when a backup model replaced the main one (JSON)</span></td></tr>
+          <tr><td><code>computed_at</code></td><td><span class="texte-fr">Heure du calcul (JSON) ; vide pour une prévision refaite</span><span class="texte-en">Time of computation (JSON); empty for a replayed forecast</span></td></tr>
+          <tr><td><code>backup_used</code></td><td><span class="texte-fr">true les jours où un modèle de secours a remplacé le modèle principal (JSON)</span><span class="texte-en">true on days when a backup model replaced the main one (JSON)</span></td></tr>
         </tbody></table></div>
         <h3 class="petit-titre"><span class="texte-fr">Conditions</span><span class="texte-en">Terms</span></h3>
         <p class="texte-fr">Usage personnel, recherche et enseignement, en citant ce site. Pour un usage commercial, écrivez-nous d'abord (contact en bas de page). Aucune garantie : ni sur l'exactitude des prévisions, ni sur la disponibilité du service.</p><p class="texte-en">Personal, research and teaching use, with a mention of this site. For commercial use, please contact us first (see bottom of page). No warranty, neither on forecast accuracy nor on service availability.</p>
