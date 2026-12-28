@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="be.css?v=19">
   <link rel="stylesheet" href="de.css?v=6">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
-  <script src="de.js?v=14" defer></script>
+  <script src="de.js?v=15" defer></script>
 </head>
 <body class="de">
   <a class="aller-contenu" href="#contenu"><span class="texte-fr">Aller au contenu</span><span class="texte-en">Skip to content</span></a>
@@ -118,11 +118,11 @@
         <h3 class="petit-titre"><span class="texte-fr">Nos prévisions dans vos programmes</span><span class="texte-en">Our forecasts in your own programs</span></h3>
         <p class="intro"><span class="texte-fr">Sans clé, sans inscription : chaque adresse ci-dessous renvoie un fichier.</span><span class="texte-en">No key, no sign-up: each address below returns a file.</span></p>
         <div class="cadre-table ouvert"><table class="table-donnees texte api-table"><tbody>
-          <tr><td><a href="api/v1/50hertz/latest.json"><code>latest.json</code></a></td><td><span class="texte-fr">La prévision de demain : éolien et solaire, quart d'heure par quart d'heure.</span><span class="texte-en">Tomorrow's forecast: wind and solar, quarter-hour by quarter-hour.</span></td></tr>
-          <tr><td><a href="api/v1/50hertz/latest.csv" download><code>latest.csv</code></a></td><td><span class="texte-fr">La même en tableau, une ligne par quart d'heure.</span><span class="texte-en">The same as a table, one row per quarter-hour.</span></td></tr>
-          <tr><td><a href="api/v1/50hertz/latest_excel.csv" download><code>latest_excel.csv</code></a></td><td><span class="texte-fr">La même, à ouvrir dans Excel en français ou en allemand.</span><span class="texte-en">The same, to open in French or German Excel.</span></td></tr>
-          <tr><td><a href="api/v1/50hertz/2026-12-24.json"><code>2026-12-24.json</code></a></td><td><span class="texte-fr">Un jour donné, depuis le 1er novembre 2025 : changez la date.</span><span class="texte-en">A given day, since 1 November 2025: change the date.</span></td></tr>
-          <tr><td><a href="api/v1/50hertz/history.csv" download><code>history.csv</code></a></td><td><span class="texte-fr">Tous les jours en un seul fichier (3,6 Mo).</span><span class="texte-en">All days in one file (3.6 MB).</span></td></tr>
+          <tr><td><a href="https://api.previsions-energie.workers.dev/50hertz/v1/latest.json"><code>latest.json</code></a></td><td><span class="texte-fr">La prévision de demain : éolien et solaire, quart d'heure par quart d'heure.</span><span class="texte-en">Tomorrow's forecast: wind and solar, quarter-hour by quarter-hour.</span></td></tr>
+          <tr><td><a href="https://api.previsions-energie.workers.dev/50hertz/v1/latest.csv"><code>latest.csv</code></a></td><td><span class="texte-fr">La même en tableau, une ligne par quart d'heure.</span><span class="texte-en">The same as a table, one row per quarter-hour.</span></td></tr>
+          <tr><td><a href="https://api.previsions-energie.workers.dev/50hertz/v1/latest_excel.csv"><code>latest_excel.csv</code></a></td><td><span class="texte-fr">La même, à ouvrir dans Excel en français ou en allemand.</span><span class="texte-en">The same, to open in French or German Excel.</span></td></tr>
+          <tr><td><a href="https://api.previsions-energie.workers.dev/50hertz/v1/2026-12-24.json"><code>2026-12-24.json</code></a></td><td><span class="texte-fr">Un jour donné, depuis le 1er novembre 2025 : changez la date.</span><span class="texte-en">A given day, since 1 November 2025: change the date.</span></td></tr>
+          <tr><td><a href="https://api.previsions-energie.workers.dev/50hertz/v1/history.csv"><code>history.csv</code></a></td><td><span class="texte-fr">Tous les jours en un seul fichier (3,6 Mo).</span><span class="texte-en">All days in one file (3.6 MB).</span></td></tr>
         </tbody></table></div>
         <p class="note"><span class="texte-fr">Toutes commencent par</span><span class="texte-en">They all start with</span> <code id="a-base"></code> <button type="button" class="bouton" id="a-copier-base"></button></p>
       </div>
@@ -148,7 +148,8 @@
       <div class="carte be-texte">
         <h3 class="petit-titre"><span class="texte-fr">Bon à savoir</span><span class="texte-en">Good to know</span></h3>
         <ul class="api-regles">
-          <li><span class="texte-fr"><b>Mise à jour</b> : une fois par jour, normalement vers 13 h 45 et avant 15 h (heure de Berlin). Relire plus d'une fois toutes les 10 minutes ne sert à rien.</span><span class="texte-en"><b>Updates</b>: once a day, normally around 1:45 pm and before 3 pm (Berlin time). Reading more than once every 10 minutes is pointless.</span></li>
+          <li><span class="texte-fr"><b>Mise à jour</b> : une fois par jour, normalement vers 13 h 45 et avant 15 h (heure de Berlin). Relire plus d'une fois toutes les 10 minutes ne sert à rien. Les appels sont comptés, sans garder d'adresse IP.</span><span class="texte-en"><b>Updates</b>: once a day, normally around 1:45 pm and before 3 pm (Berlin time). Reading more than once every 10 minutes is pointless. Calls are counted, without keeping any IP address.</span></li>
+          <li><span class="texte-fr"><b>Python</b> : gardez le <code>User-Agent</code> de l'exemple (le nom de votre choix), sinon la demande est refusée.</span><span class="texte-en"><b>Python</b>: keep the <code>User-Agent</code> from the example (any name you like), otherwise the request is refused.</span></li>
           <li><span class="texte-fr"><b>Vérifiez toujours la date</b> : en cas de panne chez nous, l'ancienne prévision reste en ligne.</span><span class="texte-en"><b>Always check the date</b>: if something breaks on our side, the previous forecast stays online.</span></li>
           <li><span class="texte-fr"><b>Stable</b> : un champ ne change jamais de nom et ne disparaît pas ; de nouveaux peuvent s'ajouter.</span><span class="texte-en"><b>Stable</b>: a field is never renamed or removed; new ones may be added.</span></li>
           <li><span class="texte-fr"><b>Jours passés</b> : quand nous améliorons un modèle, nous refaisons l'historique, donc ses valeurs peuvent changer. Pour juger nos prévisions en direct, gardez les jours <code>live</code>.</span><span class="texte-en"><b>Past days</b>: when we improve a model we replay the history, so its values may change. To judge our live forecasts, keep the <code>live</code> days.</span></li>

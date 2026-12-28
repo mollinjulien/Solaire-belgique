@@ -307,12 +307,13 @@ function afficherResultats() {
 }
 
 /* ------------------------------------------------------------ onglet API : l'exemple suit la filière choisie en haut */
-const API = "https://mollinjulien.github.io/Solaire-belgique/api/v1/50hertz/";
+const API = "https://api.previsions-energie.workers.dev/50hertz/v1/";
 const EXEMPLES = {
   python: (f) => `import pandas as pd
 
 url = "${API}latest.csv"
-d = pd.read_csv(url, index_col="time_local", parse_dates=True)
+d = pd.read_csv(url, index_col="time_local", parse_dates=True,
+                storage_options={"User-Agent": "${t("mon-application", "my-application")}/1.0"})
 
 print(d[["${f}_q10", "${f}_q50", "${f}_q90"]])
 print(d["${f}_q50"].max(), "MW")`,
