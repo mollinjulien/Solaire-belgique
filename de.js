@@ -350,8 +350,8 @@ function pied() {
   $("pied").innerHTML = `<div class="contact"><div class="contact-qui"><span class="contact-titre">Contact</span><span class="contact-nom">Julien Mollin</span></div><div class="contact-liens">`
     + `<a class="contact-lien linkedin" href="https://www.linkedin.com/in/julien-mollin/" target="_blank" rel="noopener" aria-label="LinkedIn : Julien Mollin">${li}<span>LinkedIn</span></a>`
     + `<a class="contact-lien courriel" href="#" data-c="perso" title="${t("Afficher l'adresse et écrire un e-mail", "Show the address and write an e-mail")}">${mail}<span>${t("E-mail", "Email")}</span></a></div></div>`
-    + `<p class="mentions">${t("Production mesurée et prévision de 50Hertz : ENTSO-E Transparency Platform. Aucune garantie : ces prévisions ne doivent pas servir à des décisions financières ou d'exploitation.",
-      "Measured output and 50Hertz forecast: ENTSO-E Transparency Platform. No warranty: these forecasts must not be used for financial or operational decisions.")}</p>`;
+    + `<p class="mentions">${t("Production mesurée et prévision de 50Hertz : ENTSO-E Transparency Platform. Aucune garantie : ces prévisions ne doivent pas servir à des décisions financières ou d'exploitation. <a href=\"#sources\">Sources</a>",
+      "Measured output and 50Hertz forecast: ENTSO-E Transparency Platform. No warranty: these forecasts must not be used for financial or operational decisions. <a href=\"#sources\">Sources</a>")}</p>`;
   $("pied").querySelectorAll("a.courriel").forEach((a) => a.addEventListener("click", (e) => {   // (27/12/2026) l'adresse n'existe qu'au clic (robots)
     e.preventDefault(); const m = COURRIELS[a.dataset.c].split(".").map((x) => String.fromCharCode(parseInt(x, 16) - 7)).join("");
     a.querySelector("span").textContent = m; a.href = "mailto:" + m; location.href = "mailto:" + m;
@@ -359,7 +359,7 @@ function pied() {
 }
 const COURRIELS = { perso: "74.76.73.73.70.75.71.7c.73.70.6c.75.47.6e.74.68.70.73.35.6a.76.74" };
 function afficher() {
-  document.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.onglet === etat.onglet; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+  document.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.onglet === etat.onglet; b.setAttribute("aria-selected", on); b.tabIndex = on || (etat.onglet === "sources" && b.dataset.onglet === "prevision") ? 0 : -1; });
   document.querySelectorAll(".panneau").forEach((p) => { p.hidden = p.id !== etat.onglet; });
   if (etat.onglet === "prevision") afficherPrevision();
   else if (etat.onglet === "resultats") afficherResultats();
@@ -375,7 +375,7 @@ function toutAfficher() {
 }
 function lireAncre() {
   const h = location.hash.slice(1);
-  etat.onglet = ["resultats", "api"].includes(h) ? h : "prevision";
+  etat.onglet = ["resultats", "api", "sources"].includes(h) ? h : "prevision";
 }
 function demarrer() {
   etat.langue = lire("langue_be") || "fr";                                                  // mêmes réglages de langue et de thème que la partie belge

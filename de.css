@@ -69,3 +69,17 @@ body.de .api-mention { margin-top: 4px; font-size: 11px; overflow-wrap: anywhere
   body.de .api-table, body.de .api-table tbody, body.de .api-table tr, body.de .api-table td { display: block; width: auto; }
   body.de .api-table td:first-child { width: auto; padding-bottom: 0; border-bottom: 0; white-space: normal; }
 }
+
+/* page Sources, en tout petit (29/12/2026) */
+body.de #sources .petit-titre { margin-bottom: 8px; font-size: 13px; }
+body.de #sources .be-texte p, body.de #sources p { font-size: 11px; line-height: 1.6; max-width: 900px; }
+body.de #sources .cadre-table { max-height: none; margin: 10px 0 14px; }
+body.de .sources-table th, body.de .sources-table td { padding: 6px 12px; font-size: 11px; line-height: 1.5; }
+body.de .sources-table td:first-child { white-space: normal; width: 34%; }
+body.de .sources-table a, body.de #sources .api-mention a { color: inherit; }
+body.de #sources .api-mention { margin-top: 6px; font-size: 10px; }
+@media (max-width: 620px) {
+  body.de .sources-table thead { display: none; }
+  body.de .sources-table tr { padding: 6px 0; border-bottom: 1px solid var(--border); }
+  body.de .sources-table td, body.de .sources-table td:first-child { width: auto; padding: 1px 12px; border: 0; }
+}
