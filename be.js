@@ -291,15 +291,15 @@ function pied() {
   $("pied").innerHTML = `<div class="contact"><div class="contact-qui"><span class="contact-titre">Contact</span><span class="contact-nom">Julien Mollin</span></div><div class="contact-liens">`
     + `<a class="contact-lien linkedin" href="https://www.linkedin.com/in/julien-mollin/" target="_blank" rel="noopener" aria-label="LinkedIn : Julien Mollin">${li}<span>LinkedIn</span></a>`
     + `<a class="contact-lien courriel" href="#" data-c="perso" title="${t("Cliquer pour afficher l'adresse et écrire", "Click to show the address and write")}">${mail}<span>E-mail</span></a></div></div>`
-    + `<p class="mentions">${t("Production mesurée et prévisions d'Elia : Elia Open Data. Aucune garantie : ces prévisions ne doivent pas servir à des décisions financières ou d'exploitation.",
-      "Measured output and Elia's forecasts: Elia Open Data. No warranty: these forecasts must not be used for financial or operational decisions.")}</p>`;
+    + `<p class="mentions">${t("Production mesurée et prévisions d'Elia : Elia Open Data. Aucune garantie : ces prévisions ne doivent pas servir à des décisions financières ou d'exploitation. <a href=\"#sources\">Sources et mentions légales</a>",
+      "Measured output and Elia's forecasts: Elia Open Data. No warranty: these forecasts must not be used for financial or operational decisions. <a href=\"#sources\">Sources and legal notice</a>")}</p>`;
   $("pied").querySelectorAll("a.courriel").forEach((a) => a.addEventListener("click", (e) => {   // l'adresse n'existe qu'au clic (robots)
     e.preventDefault(); const m = COURRIELS[a.dataset.c].split(".").map((x) => String.fromCharCode(parseInt(x, 16) - 7)).join("");
     a.querySelector("span").textContent = m; a.href = "mailto:" + m; location.href = "mailto:" + m;
   }));
 }
 function afficher() {
-  document.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.onglet === etat.onglet; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+  document.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.onglet === etat.onglet; b.setAttribute("aria-selected", on); b.tabIndex = on || (etat.onglet === "sources" && b.dataset.onglet === "prevision") ? 0 : -1; });
   document.querySelectorAll(".panneau").forEach((p) => { p.hidden = p.id !== etat.onglet; });
   if (etat.onglet === "prevision") afficherPrevision();
   else if (etat.onglet === "resultats") afficherResultats();
@@ -314,7 +314,7 @@ function toutAfficher() {
 }
 function lireAncre() {
   const h = location.hash.slice(1);
-  etat.onglet = ["resultats", "api"].includes(h) ? h : "prevision";
+  etat.onglet = ["resultats", "api", "sources"].includes(h) ? h : "prevision";
 }
 function demarrer() {
   etat.langue = lire("langue_be") || "fr";

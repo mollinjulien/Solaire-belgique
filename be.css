@@ -171,3 +171,9 @@
 div.api-code code { overflow-wrap: anywhere; }
 @media (max-width: 700px) { .api-adresses td, .api-adresses td:first-child { display: block; width: auto; } .api-adresses td:first-child { padding-bottom: 0; border-bottom: 0; } .api-adresses td + td { padding-top: 2px; } }
 @media (max-width: 480px) { body:not(.de) .onglets button { gap: 6px; padding: 10px 7px; } body:not(.de) .onglets button svg { width: 14px; height: 14px; } }   /* quatre onglets visibles sur téléphone */
+.sources-table td:first-child { white-space: normal; }
+.sources-table a, #sources .api-mention a { color: inherit; }
+#sources .cadre-table + .api-mention { margin-top: 14px; }
+#sources .cadre-table { max-height: none; }
+.sources-table td, .sources-table th { overflow-wrap: normal; word-break: normal; }
+@media (max-width: 600px) { .be-texte .sources-table td, .be-texte .sources-table th { padding-left: 8px; padding-right: 8px; font-size: 11px; } }
