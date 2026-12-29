@@ -350,8 +350,8 @@ function pied() {
   $("pied").innerHTML = `<div class="contact"><div class="contact-qui"><span class="contact-titre">Contact</span><span class="contact-nom">Julien Mollin</span></div><div class="contact-liens">`
     + `<a class="contact-lien linkedin" href="https://www.linkedin.com/in/julien-mollin/" target="_blank" rel="noopener" aria-label="LinkedIn : Julien Mollin">${li}<span>LinkedIn</span></a>`
     + `<a class="contact-lien courriel" href="#" data-c="perso" title="${t("Afficher l'adresse et écrire un e-mail", "Show the address and write an e-mail")}">${mail}<span>${t("E-mail", "Email")}</span></a></div></div>`
-    + `<p class="mentions">${t("Production mesurée et prévision de 50Hertz : ENTSO-E Transparency Platform. Aucune garantie : ces prévisions ne doivent pas servir à des décisions financières ou d'exploitation. <a href=\"#sources\">Sources</a>",
-      "Measured output and 50Hertz forecast: ENTSO-E Transparency Platform. No warranty: these forecasts must not be used for financial or operational decisions. <a href=\"#sources\">Sources</a>")}</p>`;
+    + `<p class="mentions">${t("Production mesurée et prévision de 50Hertz : ENTSO-E Transparency Platform. Aucune garantie : ces prévisions ne doivent pas servir à des décisions financières ou d'exploitation. <a href=\"#sources\">Sources et mentions légales</a>",
+      "Measured output and 50Hertz forecast: ENTSO-E Transparency Platform. No warranty: these forecasts must not be used for financial or operational decisions. <a href=\"#sources\">Sources and legal notice</a>")}</p>`;
   $("pied").querySelectorAll("a.courriel").forEach((a) => a.addEventListener("click", (e) => {   // (27/12/2026) l'adresse n'existe qu'au clic (robots)
     e.preventDefault(); const m = COURRIELS[a.dataset.c].split(".").map((x) => String.fromCharCode(parseInt(x, 16) - 7)).join("");
     a.querySelector("span").textContent = m; a.href = "mailto:" + m; location.href = "mailto:" + m;
